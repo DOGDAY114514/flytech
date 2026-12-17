@@ -1,0 +1,39 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:fly_controller"
+    },
+    "title": {
+      "translate": "block.flytech.fly_controller"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.fly_controller"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:fly_controller"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:flight_frame",
+  "rewards": {
+    "recipes": [
+      "flytech:me_flyer",
+      "flytech:status_controller"
+    ]
+  }
+}

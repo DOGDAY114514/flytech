@@ -1,0 +1,246 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "flytech:block/status_controller",
+    "graphite": "flytech:block/graphite",
+    "inset": "flytech:block/inset",
+    "status_controller": "flytech:block/status_controller",
+    "status_controller_top": "flytech:block/status_controller_top"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#graphite",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#inset",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        2,
+        0.5
+      ],
+      "to": [
+        15.5,
+        14,
+        15.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#graphite",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#inset",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "north": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            2,
+            16,
+            14
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            2,
+            16,
+            14
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            2,
+            16,
+            14
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            2,
+            16,
+            14
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#status_controller_top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#inset",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#status_controller",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

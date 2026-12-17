@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "flytech:me_flyer",
+    "flytech:power_flyer",
+    "flytech:status_controller",
+    "flytech:chunk_destroyer",
+    "flytech:fly_controller"
+  ]
+}

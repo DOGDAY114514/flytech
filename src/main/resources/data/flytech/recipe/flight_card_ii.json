@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PSP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "S": {
+      "item": "ae2:speed_card"
+    }
+  },
+  "result": {
+    "id": "flytech:flight_card_ii",
+    "count": 1
+  }
+}

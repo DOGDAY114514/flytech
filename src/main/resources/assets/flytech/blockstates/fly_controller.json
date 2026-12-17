@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "state=offline": {
+      "model": "flytech:block/fly_controller_offline"
+    },
+    "state=online": {
+      "model": "flytech:block/fly_controller_online"
+    },
+    "state=conflicted": {
+      "model": "flytech:block/fly_controller_conflicted"
+    }
+  }
+}

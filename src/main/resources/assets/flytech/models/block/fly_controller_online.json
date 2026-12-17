@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "flytech:block/fly_controller_online",
+    "fly_controller_online": "flytech:block/fly_controller_online"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#fly_controller_online",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#fly_controller_online",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "north": {
+          "texture": "#fly_controller_online",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#fly_controller_online",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#fly_controller_online",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#fly_controller_online",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 9,
+            "sky_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    }
+  ]
+}

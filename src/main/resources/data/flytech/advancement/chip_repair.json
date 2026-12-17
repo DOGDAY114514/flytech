@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:chip_repair"
+    },
+    "title": {
+      "translate": "item.flytech.chip_repair"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "item.flytech.chip_repair"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:chip_repair"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:remote"
+}

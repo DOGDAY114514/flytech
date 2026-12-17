@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PDP",
+    "DCD",
+    "PDP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "flytech:flight_card_iii"
+    }
+  },
+  "result": {
+    "id": "flytech:flight_card_iv",
+    "count": 1
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:flight_card_ii"
+    },
+    "title": {
+      "translate": "item.flytech.flight_card_ii"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "item.flytech.flight_card_ii"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:flight_card_ii"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:status_controller",
+  "rewards": {
+    "recipes": [
+      "flytech:flight_card_iii"
+    ]
+  }
+}

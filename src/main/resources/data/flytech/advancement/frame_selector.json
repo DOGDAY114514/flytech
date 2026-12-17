@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:frame_selector"
+    },
+    "title": {
+      "translate": "item.flytech.frame_selector"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "item.flytech.frame_selector"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:frame_selector"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:flight_frame"
+}

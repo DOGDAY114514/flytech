@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:weather"
+    },
+    "title": {
+      "translate": "block.flytech.weather"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.weather"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:weather"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:me_flyer"
+}

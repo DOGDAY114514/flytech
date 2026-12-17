@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:chip_range"
+    },
+    "title": {
+      "translate": "item.flytech.chip_range"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "item.flytech.chip_range"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:chip_range"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:remote"
+}

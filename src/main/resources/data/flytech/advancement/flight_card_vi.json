@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:flight_card_vi"
+    },
+    "title": {
+      "translate": "item.flytech.flight_card_vi"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "item.flytech.flight_card_vi"
+        }
+      ]
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:flight_card_vi"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:flight_card_v"
+}

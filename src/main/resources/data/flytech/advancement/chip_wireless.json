@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:chip_wireless"
+    },
+    "title": {
+      "translate": "item.flytech.chip_wireless"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "item.flytech.chip_wireless"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:chip_wireless"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:remote"
+}

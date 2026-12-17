@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:harvester"
+    },
+    "title": {
+      "translate": "block.flytech.harvester"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.harvester"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:harvester"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:me_flyer"
+}

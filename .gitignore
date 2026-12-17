@@ -1,0 +1,20 @@
+# Gradle and NeoForge
+.gradle/
+build/
+run/
+*.log
+runclient_out.txt
+
+# Local publishing and old source material
+release/
+art_src/
+
+# Developer tools that depend on this machine's test installations
+tools/qa/
+tools/make_*.py
+
+# Internal working notes; the public guide and screenshots are tracked below
+docs/*
+!docs/GUIDE.md
+!docs/images/
+!docs/images/**

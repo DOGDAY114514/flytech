@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:graphite_terminal"
+    },
+    "title": {
+      "translate": "block.flytech.graphite_terminal"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.graphite_terminal"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:graphite_terminal"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:graphite_cable"
+}

@@ -1,0 +1,49 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:remote"
+    },
+    "title": {
+      "translate": "item.flytech.remote"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "item.flytech.remote"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:remote"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:flight_frame",
+  "rewards": {
+    "recipes": [
+      "flytech:chip_dimension",
+      "flytech:chip_efficiency",
+      "flytech:chip_filter",
+      "flytech:chip_fortune",
+      "flytech:chip_loader",
+      "flytech:chip_range",
+      "flytech:chip_redstone",
+      "flytech:chip_repair",
+      "flytech:chip_silk",
+      "flytech:chip_speed",
+      "flytech:chip_wireless",
+      "flytech:wireless"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "C": {
+      "item": "flytech:flight_card_ii"
+    }
+  },
+  "result": {
+    "id": "flytech:flight_card_iii",
+    "count": 1
+  }
+}

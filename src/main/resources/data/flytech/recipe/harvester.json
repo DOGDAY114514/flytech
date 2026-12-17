@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "FCF",
+    "IFI"
+  ],
+  "key": {
+    "F": {
+      "item": "flytech:me_flyer"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "minecraft:golden_hoe"
+    }
+  },
+  "result": {
+    "id": "flytech:harvester",
+    "count": 1
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:chunk_destroyer"
+    },
+    "title": {
+      "translate": "block.flytech.chunk_destroyer"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.chunk_destroyer"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:chunk_destroyer"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:status_controller"
+}

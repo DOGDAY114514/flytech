@@ -1,0 +1,39 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:graphite_cable"
+    },
+    "title": {
+      "translate": "block.flytech.graphite_cable"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.graphite_cable"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:graphite_cable"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:flight_frame",
+  "rewards": {
+    "recipes": [
+      "flytech:graphite_storage",
+      "flytech:graphite_terminal"
+    ]
+  }
+}

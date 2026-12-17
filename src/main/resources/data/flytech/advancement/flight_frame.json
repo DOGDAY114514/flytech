@@ -1,0 +1,41 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:flight_frame"
+    },
+    "title": {
+      "translate": "item.flytech.flight_frame"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "item.flytech.flight_frame"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "background": "minecraft:textures/block/deepslate_tiles.png"
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:flight_frame"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "flytech:fly_controller",
+      "flytech:frame_selector",
+      "flytech:graphite_cable",
+      "flytech:remote"
+    ]
+  }
+}

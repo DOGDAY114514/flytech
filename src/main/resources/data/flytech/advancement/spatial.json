@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:spatial"
+    },
+    "title": {
+      "translate": "block.flytech.spatial"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.spatial"
+        }
+      ]
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:spatial"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:quantum"
+}

@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "MIT"
+
+[[mods]]
+modId = "flytech"
+version = "${mod_version}"
+displayName = "飞天科技 FlyTech"
+authors = "FlyTech"
+description = '''
+飞天科技为 AE2 提供飞行控制器、无线连接和跨维度集群。
+用远程控制平板管理基地、查看网络地图和能耗，配置能量地板、保护罩和设备权限。
+六种专用飞行器负责物品与流体物流、蓝图建造、采集、空间传送、量子连接和局部隔雨。
+'''
+
+[[mixins]]
+config = "flytech.mixins.json"
+
+[[dependencies.flytech]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.flytech]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.flytech]]
+modId = "ae2"
+type = "required"
+versionRange = "[19.0.0,20.0.0)"
+ordering = "AFTER"
+side = "BOTH"

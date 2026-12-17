@@ -1,0 +1,42 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:me_flyer"
+    },
+    "title": {
+      "translate": "block.flytech.me_flyer"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.me_flyer"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:me_flyer"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:fly_controller",
+  "rewards": {
+    "recipes": [
+      "flytech:builder",
+      "flytech:harvester",
+      "flytech:logistics",
+      "flytech:power_flyer",
+      "flytech:weather"
+    ]
+  }
+}

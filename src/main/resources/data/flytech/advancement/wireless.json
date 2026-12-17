@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:wireless"
+    },
+    "title": {
+      "translate": "block.flytech.wireless"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.wireless"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:wireless"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:remote",
+  "rewards": {
+    "recipes": [
+      "flytech:quantum"
+    ]
+  }
+}

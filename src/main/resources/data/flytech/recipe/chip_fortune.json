@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "FCF",
+    " I "
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:redstone"
+    },
+    "I": {
+      "item": "minecraft:gold_nugget"
+    },
+    "C": {
+      "item": "minecraft:lapis_block"
+    }
+  },
+  "result": {
+    "id": "flytech:chip_fortune",
+    "count": 1
+  }
+}

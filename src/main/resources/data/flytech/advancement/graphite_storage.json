@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:graphite_storage"
+    },
+    "title": {
+      "translate": "block.flytech.graphite_storage"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.graphite_storage"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:graphite_storage"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:graphite_cable"
+}

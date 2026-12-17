@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FRF",
+    "RCR",
+    "FRF"
+  ],
+  "key": {
+    "F": {
+      "item": "flytech:flight_frame"
+    },
+    "R": {
+      "item": "ae2:fluix_crystal"
+    },
+    "C": {
+      "item": "ae2:controller"
+    }
+  },
+  "result": {
+    "id": "flytech:fly_controller",
+    "count": 1
+  }
+}

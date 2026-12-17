@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:quantum"
+    },
+    "title": {
+      "translate": "block.flytech.quantum"
+    },
+    "description": {
+      "translate": "advancement.flytech.get",
+      "with": [
+        {
+          "translate": "block.flytech.quantum"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:quantum"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:wireless",
+  "rewards": {
+    "recipes": [
+      "flytech:spatial"
+    ]
+  }
+}

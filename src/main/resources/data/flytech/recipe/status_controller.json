@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "FTF",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "flytech:flight_frame"
+    },
+    "T": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "flytech:status_controller",
+    "count": 1
+  }
+}

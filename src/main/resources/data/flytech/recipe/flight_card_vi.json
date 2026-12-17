@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PNP",
+    "NCN",
+    "PNP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "C": {
+      "item": "flytech:flight_card_v"
+    }
+  },
+  "result": {
+    "id": "flytech:flight_card_vi",
+    "count": 1
+  }
+}
