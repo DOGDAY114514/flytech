@@ -7,12 +7,7 @@
       "translate": "block.flytech.spatial"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.spatial"
-        }
-      ]
+      "translate": "guide.flytech.spatial.use"
     },
     "frame": "challenge",
     "announce_to_chat": false
@@ -29,5 +24,10 @@
       }
     }
   },
-  "parent": "flytech:quantum"
+  "parent": "flytech:quantum",
+  "rewards": {
+    "recipes": [
+      "flytech:portal"
+    ]
+  }
 }

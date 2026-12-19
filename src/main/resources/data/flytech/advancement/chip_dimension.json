@@ -7,12 +7,7 @@
       "translate": "item.flytech.chip_dimension"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.chip_dimension"
-        }
-      ]
+      "translate": "guide.flytech.chip_dimension.use"
     },
     "frame": "task",
     "announce_to_chat": false

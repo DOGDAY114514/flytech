@@ -13,6 +13,10 @@ java {
 repositories {
     mavenCentral()
     maven {
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
+    maven {
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
         content { includeGroup 'maven.modrinth' }
@@ -40,6 +44,12 @@ neoForge {
 }
 
 dependencies {
+    def jei = file(findProperty('jeiJar') ?: '../modpack/mods/jei-1.21.1-neoforge-19.76.1.484.jar')
+    if (jei.exists()) {
+        compileOnly files(jei)
+    } else {
+        compileOnly 'mezz.jei:jei-1.21.1-common-api:19.76.1.484'
+    }
     // AE2 19.x (1.21.1 / NeoForge). GuideME is a runtime-only companion of AE2.
     implementation "maven.modrinth:ae2:${project.ae2_version}"
     runtimeOnly "maven.modrinth:guideme:21.1.22"

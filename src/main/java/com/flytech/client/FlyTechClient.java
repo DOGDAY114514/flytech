@@ -30,6 +30,8 @@ public final class FlyTechClient {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(FlyTech.FLY_CONTROLLER_BE.get(),ctx -> FlightEffects::controller);
+        event.registerEntityRenderer(FlyTech.SCOUT.get(), ScoutRenderer::new);
         event.registerBlockEntityRenderer(FlyTech.MODULE_BE.get(),
                 ctx -> new HoverFlyerRenderer<>(ctx, 0x96ECFF, false));
         event.registerBlockEntityRenderer(FlyTech.STATUS_CONTROLLER_BE.get(), ctx -> new Projection());

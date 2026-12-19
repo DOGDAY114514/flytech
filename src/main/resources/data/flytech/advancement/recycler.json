@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:recycler"
+    },
+    "title": {
+      "translate": "block.flytech.recycler"
+    },
+    "description": {
+      "translate": "guide.flytech.recycler.use"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:recycler"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:graphite_storage"
+}

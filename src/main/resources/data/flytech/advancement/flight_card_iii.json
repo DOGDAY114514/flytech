@@ -7,10 +7,10 @@
       "translate": "item.flytech.flight_card_iii"
     },
     "description": {
-      "translate": "advancement.flytech.get",
+      "translate": "guide.flytech.flight_card.use",
       "with": [
         {
-          "translate": "item.flytech.flight_card_iii"
+          "text": "III"
         }
       ]
     },

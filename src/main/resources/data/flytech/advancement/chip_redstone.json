@@ -7,12 +7,7 @@
       "translate": "item.flytech.chip_redstone"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.chip_redstone"
-        }
-      ]
+      "translate": "guide.flytech.chip_redstone.use"
     },
     "frame": "task",
     "announce_to_chat": false

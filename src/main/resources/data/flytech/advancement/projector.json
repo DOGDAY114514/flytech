@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:projector"
+    },
+    "title": {
+      "translate": "block.flytech.projector"
+    },
+    "description": {
+      "translate": "guide.flytech.projector.use"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:projector"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:graphite_terminal"
+}

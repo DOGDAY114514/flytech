@@ -7,12 +7,7 @@
       "translate": "item.flytech.chip_speed"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.chip_speed"
-        }
-      ]
+      "translate": "guide.flytech.chip_speed.use"
     },
     "frame": "task",
     "announce_to_chat": false

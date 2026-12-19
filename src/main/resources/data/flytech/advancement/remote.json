@@ -7,12 +7,7 @@
       "translate": "item.flytech.remote"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.remote"
-        }
-      ]
+      "translate": "guide.flytech.remote.use"
     },
     "frame": "task",
     "announce_to_chat": false

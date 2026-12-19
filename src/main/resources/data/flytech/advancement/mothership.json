@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:mothership"
+    },
+    "title": {
+      "translate": "block.flytech.mothership"
+    },
+    "description": {
+      "translate": "guide.flytech.mothership.use"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:mothership"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:hangar"
+}

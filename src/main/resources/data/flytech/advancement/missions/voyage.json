@@ -1,0 +1,21 @@
+{
+  "parent": "flytech:mothership",
+  "display": {
+    "title": {
+      "translate": "advancement.flytech.mission.voyage"
+    },
+    "description": {
+      "translate": "advancement.flytech.mission.voyage.desc"
+    },
+    "icon": {
+      "id": "flytech:mothership"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

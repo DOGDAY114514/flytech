@@ -7,12 +7,7 @@
       "translate": "block.flytech.weather"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.weather"
-        }
-      ]
+      "translate": "guide.flytech.weather.use"
     },
     "frame": "task",
     "announce_to_chat": false

@@ -7,12 +7,7 @@
       "translate": "block.flytech.graphite_cable"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.graphite_cable"
-        }
-      ]
+      "translate": "guide.flytech.graphite_cable.use"
     },
     "frame": "task",
     "announce_to_chat": false

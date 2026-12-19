@@ -102,6 +102,7 @@ public final class Fleet {
                 && es.extractAEPower(amount,Actionable.MODULATE,PowerMultiplier.ONE)>=amount-0.001;
     }
     static void tick(MinecraftServer server,int tick) {
+        Defence.tick(server,tick);
         if (tick%10!=0) return;
         var machines=List.copyOf(devices);
         Set<Link> wanted=new HashSet<>();
@@ -114,6 +115,12 @@ public final class Fleet {
                 var points=layers.stream().filter(a -> a.level==l && a.id==m.fleet() && a.y==sc.getLayerY())
                         .flatMap(a -> a.flyers.stream()).limit(64).mapToLong(f -> f.getBlockPos().asLong()).toArray();
                 sc.project(points);
+            }
+            if (m instanceof FleetMachine visual) {
+                boolean on=m.enabled() && visual.isOnline() && m.options.getBoolean("work");
+                visual.syncVisual(on, on && visual.kind.equals("projector") ?
+                        Supply.projection(visual) : new int[0]);
+                if (!on) visual.supply.cancel();
             }
             if (!m.enabled()) {
                 if (m instanceof FleetMachine disabled) disabled.report="暂停";
@@ -154,6 +161,8 @@ public final class Fleet {
             if (tick%80==0 && ((FleetBlock)m.getBlockState().getBlock()).drone)
                 l.playSound(null,m.getBlockPos(),SoundEvents.BEACON_AMBIENT,SoundSource.BLOCKS,.13f,.64f);
             Automation.run(l,fm,n.getGrid());
+            Supply.tick(l,fm,n.getGrid());
+            if (fm.kind.equals("hangar")) Scout.dispatch(l,fm);
         }
         links.entrySet().removeIf(e -> {
             boolean alive=e.getKey().a.getConnections().contains(e.getValue());
@@ -191,7 +200,7 @@ public final class Fleet {
         long area=(long)a.w*a.d;
         if (a.id==0 || area>66049 || a.flyers.stream().anyMatch(f -> !f.enabled())) return;
         a.cost=1+area/128.0;
-        for (String key:List.of("floor","flight","pickup","dry","exclude"))
+        for (String key:List.of("floor","flight","pickup","dry","exclude","shield"))
             if (g.getBoolean(key)) a.cost+=2+area/256.0;
         if (a.flyers.stream().anyMatch(f -> f.chip("efficiency"))) a.cost*=.5;
         a.paid=pay(a.grid(),a.cost*10);

@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:fabricator"
+    },
+    "title": {
+      "translate": "block.flytech.fabricator"
+    },
+    "description": {
+      "translate": "guide.flytech.fabricator.use"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:fabricator"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:builder",
+  "rewards": {
+    "recipes": [
+      "flytech:stock_keeper"
+    ]
+  }
+}

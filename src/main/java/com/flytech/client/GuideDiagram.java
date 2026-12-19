@@ -28,6 +28,12 @@ final class GuideDiagram {
             case "status_controller" -> flow("binding", "upgrade", "lift");
             case "power_flyer" -> flow("under", "low", "high");
             case "chunk_destroyer" -> flow("grid", "preview", "drops");
+            case "portal" -> flow("binding","band","portal");
+            case "mothership" -> flow("tower","select","lift");
+            case "hangar","wireless_interface" -> flow("minecraft:barrel","binding","stock");
+            case "fabricator","stock_keeper" -> flow("grid","recipe","stock");
+            case "recycler" -> flow("minecraft:iron_ingot","stock","minecraft:iron_block");
+            case "projector" -> flow("select","import","copy");
             case "logistics" -> flow("minecraft:chest", "intake", "stock");
             case "builder" -> flow("select", "import", "copy");
             case "harvester" -> flow("crops", "harvest", "yield");

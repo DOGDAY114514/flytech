@@ -164,7 +164,8 @@ public final class FleetScreen extends Screen {
         row(g,data,71,"能量地板/floor","回收/pickup","隔雨/dry","飞行/flight","生物过滤/exclude");
         row(g,data,92,"呼吸/pulse","隐墙/hide","RGB/rgb?","透明度/alpha?","改名/name?");
         row(g,data,113,"设备授权 ±/allow?","飞行授权 ±/pilots?","禁入名单/mobs?");
-        label(g,"输入名称、六位色值、透明度 0–255 或在线玩家名",15,139,TEXT,285);
+        button(g,"拦截护盾",15,134,72,"shield",data.getBoolean("shield"));
+        label(g,"防箭矢、火球、爆炸 · 消耗 AE",94,138,TEXT,210);
         label(g,"禁入名单用英文逗号分隔，例如 cow,pig",15,154,MUTED,286);
         label(g,"当前  "+data.getString("mobs"),15,169,CYAN,285);
     }
@@ -192,7 +193,29 @@ public final class FleetScreen extends Screen {
                 Component.translatable("item.flytech.chip_"+id).getString().replace("芯片","")).toList()),15,70,TEXT,284);
         row(g,o,85,"弹出芯片/eject","暂停/pause","区块 X/cx?","区块 Z/cz?");
         switch (k) {
-            case "builder" -> row(g,o,108,"导入选区  "+o.getInt("size")+"/capture","开始建造/work");
+            case "builder","hangar","projector" -> {
+                row(g,o,107,"框选 "+o.getInt("size")+"/capture","保存/saveplan","读取/readplan",o.getBoolean("work")?"停机/work":"启动/work");
+                if (k.equals("hangar")) {
+                    String[] roles={"搬运","蜂群建造","修复","警戒"};
+                    row(g,o,128,"任务 "+roles[o.getInt("role")%4]+"/role","绑定 A/target","过滤/filter?");
+                    label(g,"能量 "+o.getInt("charge")+"/1024 AE   "+(o.contains("target")?"A "+BlockPos.of(o.getLong("target")).toShortString():""),15,151,TEXT,285);
+                    label(g,"切换任务后启动 · 停机自动召回",15,168,MUTED,285);
+                    return;
+                }
+            }
+            case "mothership" -> row(g,o,107,"标记船体/mark","预检 XYZ/preview?","确认移动/launch");
+            case "wireless_interface" -> row(g,o,107,"绑定 A/target","过滤/filter?","导出/export","运行/work");
+            case "stock_keeper","recycler" -> {
+                row(g,o,107,"物品 ID/filter?","保留量/limit?","运行/work");
+                if (k.equals("recycler")) {
+                    button(g,o.getBoolean("void")?"销毁已开启 · 切回压缩":"输入 DELETE 开启销毁",14,158,152,"void?",o.getBoolean("void"));
+                    label(g,o.getString("filter")+" × "+o.getInt("limit"),15,133,TEXT,285);
+                    label(g,"只处理超额库存",174,162,MUTED,129);
+                    return;
+                }
+            }
+            case "fabricator" -> row(g,o,107,"允许自动提交建材合成/work");
+            case "portal" -> row(g,o,107,"设置频段/band?","激活传送门/work");
             case "harvester" -> row(g,o,108,"运行/work","采矿模式/mine","资源 ID/filter?");
             case "logistics" -> row(g,o,108,"运行/work","导出模式/export","资源 ID/filter?");
             case "chunk_destroyer" -> row(g,o,108,"最低 Y/bottom?","过滤/filter?","回填/fill","掉落表/loot");
@@ -207,6 +230,12 @@ public final class FleetScreen extends Screen {
             case "quantum","spatial" -> "频段 "+o.getInt("band");
             case "graphite_terminal" -> data.getString("inventory");
             case "builder" -> "在机器东侧向东、南、上方建造";
+            case "projector" -> "导入选区或读取蓝图，启动后在上方旋转预览";
+            case "mothership" -> "手持平板 · 输入位移如 8,0,0 · 预检后确认";
+            case "portal" -> "同组同网频段 "+o.getInt("band")+" · 走上方块传送";
+            case "stock_keeper" -> o.getString("filter")+" · 目标 "+o.getInt("limit")+" 件";
+            case "fabricator" -> "为同组建造设备补料 · ME 网络需样板及合成 CPU";
+            case "wireless_interface" -> (o.contains("target")?"A "+BlockPos.of(o.getLong("target")).toShortString():"未绑定")+"  "+o.getString("filter");
             default -> (o.contains("bottom") ? "Y "+o.getInt("bottom")+"  " : "")+"过滤  "+o.getString("filter");
         };
         var lines=font.split(Component.literal(info),280);
@@ -216,9 +245,10 @@ public final class FleetScreen extends Screen {
     private void groups(GuiGraphics g) {
         label(g,"输入 1–9999 选择或创建集群，0 为公共层",15,56,CYAN,288);
         var lines=font.split(Component.literal(data.getString("groups")),282);
-        scroll=Math.min(scroll,Math.max(0,lines.size()-6));
-        for (int i=0;i<6 && i+scroll<lines.size();i++) g.drawString(font,lines.get(i+scroll),x+15,y+74+i*14,TEXT,false);
-        button(g,"上页",211,162,42,"~-6",false);button(g,"下页",258,162,42,"~6",false);
+        scroll=Math.min(scroll,Math.max(0,lines.size()-4));
+        for (int i=0;i<4 && i+scroll<lines.size();i++) g.drawString(font,lines.get(i+scroll),x+15,y+74+i*14,TEXT,false);
+        row(g,data,133,"母舰预检 dx,dy,dz/preview?","确认移动/launch");
+        button(g,"上页",211,162,42,"~-4",false);button(g,"下页",258,162,42,"~4",false);
         button(g,"按输入值升降",15,162,113,"shift?",false);
     }
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float dt) {}

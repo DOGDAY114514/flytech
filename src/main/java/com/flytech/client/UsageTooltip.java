@@ -31,6 +31,7 @@ public final class UsageTooltip {
     private static long started;
     private static ItemStack target = ItemStack.EMPTY;
 
+    static java.util.function.Supplier<ItemStack> recipeHover = () -> ItemStack.EMPTY;
     private UsageTooltip() {}
 
     private static ItemStack hovered(Screen screen) {
@@ -38,6 +39,11 @@ public final class UsageTooltip {
             var slot = container.getSlotUnderMouse();
             if (slot != null && slot.hasItem() && BuiltInRegistries.ITEM.getKey(slot.getItem().getItem())
                     .getNamespace().equals(FlyTech.MOD_ID)) return slot.getItem();
+        }
+        if (screen!=null && !(screen instanceof GuideScreen) && !(screen instanceof GuideReferenceScreen)) {
+            var stack=recipeHover.get();
+            if (stack!=null && !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(FlyTech.MOD_ID))
+                return stack;
         }
         return ItemStack.EMPTY;
     }
@@ -92,7 +98,9 @@ public final class UsageTooltip {
         } else if (Util.getMillis() - started >= HOLD_MS) {
             heldIn = null;
             // Keep the actual menu open, including its slots and search state, below the guide.
-            mc.pushGuiLayer(new GuideScreen(target));
+            if (mc.screen instanceof AbstractContainerScreen<?>) mc.pushGuiLayer(new GuideScreen(target));
+            // A recipe screen left rendering under a layer can outlive JEI during shutdown.
+            else mc.setScreen(new GuideScreen(target,mc.screen));
         }
     }
 

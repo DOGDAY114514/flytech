@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:stock_keeper"
+    },
+    "title": {
+      "translate": "block.flytech.stock_keeper"
+    },
+    "description": {
+      "translate": "guide.flytech.stock_keeper.use"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:stock_keeper"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:fabricator"
+}

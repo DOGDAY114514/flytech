@@ -7,12 +7,7 @@
       "translate": "block.flytech.fly_controller"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.fly_controller"
-        }
-      ]
+      "translate": "guide.flytech.fly_controller.use"
     },
     "frame": "task",
     "announce_to_chat": false

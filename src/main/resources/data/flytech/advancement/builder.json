@@ -7,12 +7,7 @@
       "translate": "block.flytech.builder"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.builder"
-        }
-      ]
+      "translate": "guide.flytech.builder.use"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -29,5 +24,11 @@
       }
     }
   },
-  "parent": "flytech:me_flyer"
+  "parent": "flytech:me_flyer",
+  "rewards": {
+    "recipes": [
+      "flytech:hangar",
+      "flytech:fabricator"
+    ]
+  }
 }

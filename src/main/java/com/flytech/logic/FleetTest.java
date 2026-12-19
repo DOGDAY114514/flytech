@@ -26,7 +26,7 @@ final class FleetTest {
         var user=FakePlayerFactory.getMinecraft(l);
         FleetData.select(l,71,user);
         var g=FleetData.profile(l,71);
-        for (String key:new String[]{"floor","dry","pickup"}) g.putBoolean(key,true);
+        for (String key:new String[]{"floor","dry","pickup","shield"}) g.putBoolean(key,true);
         for (int i:new int[]{0,8,11}) for (int j:new int[]{0,8}) {
             var p=P.offset(i,0,j);
             l.setBlockAndUpdate(p.below(),FlyTech.FLY_CONTROLLER.get().defaultBlockState());

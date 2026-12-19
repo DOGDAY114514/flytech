@@ -1,0 +1,21 @@
+{
+  "parent": "flytech:portal",
+  "display": {
+    "title": {
+      "translate": "advancement.flytech.mission.warp"
+    },
+    "description": {
+      "translate": "advancement.flytech.mission.warp.desc"
+    },
+    "icon": {
+      "id": "flytech:portal"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

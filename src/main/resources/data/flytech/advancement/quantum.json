@@ -7,12 +7,7 @@
       "translate": "block.flytech.quantum"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.quantum"
-        }
-      ]
+      "translate": "guide.flytech.quantum.use"
     },
     "frame": "task",
     "announce_to_chat": false

@@ -7,12 +7,7 @@
       "translate": "block.flytech.wireless"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.wireless"
-        }
-      ]
+      "translate": "guide.flytech.wireless.use"
     },
     "frame": "task",
     "announce_to_chat": false

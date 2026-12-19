@@ -32,6 +32,12 @@ public class FrameSelectorItem extends Item {
     }
 
     @Override
+    public InteractionResult onItemUseFirst(net.minecraft.world.item.ItemStack stack, UseOnContext context) {
+        // Select the container itself before vanilla can open its menu.
+        return useOn(context);
+    }
+
+    @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         Player player = context.getPlayer();

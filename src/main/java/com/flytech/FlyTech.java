@@ -97,12 +97,19 @@ public class FlyTech {
     public static final DeferredItem<BlockItem> STATUS_CONTROLLER_ITEM = ITEMS.registerSimpleBlockItem(STATUS_CONTROLLER);
     public static final DeferredItem<BlockItem> CHUNK_DESTROYER_ITEM = ITEMS.registerSimpleBlockItem(CHUNK_DESTROYER);
 
+    private static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITIES =
+            net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, MOD_ID);
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.flytech.logic.Scout>> SCOUT =
+            ENTITIES.register("scout", () -> net.minecraft.world.entity.EntityType.Builder.<com.flytech.logic.Scout>of(
+                    com.flytech.logic.Scout::new, net.minecraft.world.entity.MobCategory.MISC).sized(.6f,.4f)
+                    .noSave().fireImmune().clientTrackingRange(8).updateInterval(1).build("flytech:scout"));
+
     public static final java.util.Map<String, DeferredBlock<FleetBlock>> MODULES = new java.util.LinkedHashMap<>();
     public static final java.util.Map<String, DeferredItem<FleetTool>> CHIPS = new java.util.LinkedHashMap<>();
     public static final DeferredItem<FleetTool> REMOTE = ITEMS.register("remote", () -> new FleetTool(""));
     public static final DeferredBlock<com.flytech.block.FieldBlock> FIELD = BLOCKS.register("energy_floor", com.flytech.block.FieldBlock::new);
     static {
-        for (String id : "logistics builder harvester spatial quantum weather wireless graphite_cable graphite_terminal graphite_storage".split(" ")) {
+        for (String id : "logistics builder harvester spatial quantum weather wireless graphite_cable graphite_terminal graphite_storage hangar mothership projector portal wireless_interface fabricator stock_keeper recycler".split(" ")) {
             var block = BLOCKS.register(id, () -> new FleetBlock(id));
             MODULES.put(id, block);
             ITEMS.registerSimpleBlockItem(block);
@@ -197,6 +204,9 @@ public class FlyTech {
                     .build());
 
     public FlyTech(IEventBus modBus, ModContainer container) {
+        ENTITIES.register(modBus);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.flytech.logic.Defence::explosion);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.flytech.logic.Defence::projectile);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);

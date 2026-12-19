@@ -24,7 +24,7 @@ public class FleetBlock extends BaseEntityBlock {
     public FleetBlock(String id) {
         super(Properties.of().sound(SoundType.METAL).strength(3, 6).noOcclusion().lightLevel(s -> 7));
         this.id = id;
-        drone = !id.startsWith("graphite") && !id.equals("wireless");
+        drone = List.of("logistics","builder","harvester","spatial","quantum","weather","fabricator","stock_keeper").contains(id);
     }
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return MapCodec.unit(this); }
     @Override protected RenderShape getRenderShape(BlockState s) { return drone ? RenderShape.INVISIBLE : RenderShape.MODEL; }

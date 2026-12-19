@@ -1,10 +1,28 @@
 {
   "replace": false,
   "values": [
-    "flytech:me_flyer",
-    "flytech:power_flyer",
-    "flytech:status_controller",
+    "flytech:builder",
     "flytech:chunk_destroyer",
-    "flytech:fly_controller"
+    "flytech:fabricator",
+    "flytech:fly_controller",
+    "flytech:graphite_cable",
+    "flytech:graphite_storage",
+    "flytech:graphite_terminal",
+    "flytech:hangar",
+    "flytech:harvester",
+    "flytech:logistics",
+    "flytech:me_flyer",
+    "flytech:mothership",
+    "flytech:portal",
+    "flytech:power_flyer",
+    "flytech:projector",
+    "flytech:quantum",
+    "flytech:recycler",
+    "flytech:spatial",
+    "flytech:status_controller",
+    "flytech:stock_keeper",
+    "flytech:weather",
+    "flytech:wireless",
+    "flytech:wireless_interface"
   ]
 }

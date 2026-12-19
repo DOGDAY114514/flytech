@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "ACA",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "flytech:flight_frame"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "minecraft:composter"
+    },
+    "R": {
+      "item": "flytech:graphite_storage"
+    }
+  },
+  "result": {
+    "id": "flytech:recycler",
+    "count": 1
+  }
+}

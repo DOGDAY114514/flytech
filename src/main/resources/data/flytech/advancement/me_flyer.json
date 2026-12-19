@@ -7,12 +7,7 @@
       "translate": "block.flytech.me_flyer"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.me_flyer"
-        }
-      ]
+      "translate": "guide.flytech.me_flyer.use"
     },
     "frame": "task",
     "announce_to_chat": false

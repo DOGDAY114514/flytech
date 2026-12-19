@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:hangar"
+    },
+    "title": {
+      "translate": "block.flytech.hangar"
+    },
+    "description": {
+      "translate": "guide.flytech.hangar.use"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:hangar"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:builder",
+  "rewards": {
+    "recipes": [
+      "flytech:mothership"
+    ]
+  }
+}

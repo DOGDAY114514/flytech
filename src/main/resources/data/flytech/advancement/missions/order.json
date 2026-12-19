@@ -1,0 +1,21 @@
+{
+  "parent": "flytech:fabricator",
+  "display": {
+    "title": {
+      "translate": "advancement.flytech.mission.order"
+    },
+    "description": {
+      "translate": "advancement.flytech.mission.order.desc"
+    },
+    "icon": {
+      "id": "flytech:fabricator"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

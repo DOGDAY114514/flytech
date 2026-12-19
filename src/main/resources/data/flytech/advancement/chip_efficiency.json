@@ -7,12 +7,7 @@
       "translate": "item.flytech.chip_efficiency"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.chip_efficiency"
-        }
-      ]
+      "translate": "guide.flytech.chip_efficiency.use"
     },
     "frame": "task",
     "announce_to_chat": false

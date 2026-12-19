@@ -7,12 +7,7 @@
       "translate": "block.flytech.graphite_storage"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.graphite_storage"
-        }
-      ]
+      "translate": "guide.flytech.graphite_storage.use"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -29,5 +24,10 @@
       }
     }
   },
-  "parent": "flytech:graphite_cable"
+  "parent": "flytech:graphite_cable",
+  "rewards": {
+    "recipes": [
+      "flytech:recycler"
+    ]
+  }
 }

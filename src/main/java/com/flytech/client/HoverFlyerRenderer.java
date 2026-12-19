@@ -63,7 +63,10 @@ public class HoverFlyerRenderer<T extends BlockEntity> implements BlockEntityRen
         if (level == null) {
             return;
         }
-        if (blockEntity.getBlockState().getBlock() instanceof com.flytech.block.FleetBlock mod && !mod.drone) return;
+        if (blockEntity.getBlockState().getBlock() instanceof com.flytech.block.FleetBlock mod && !mod.drone) {
+            FlightEffects.station((com.flytech.blockentity.FleetMachine)blockEntity,level.getGameTime()+partialTick,poseStack,buffer,blocks);
+            return;
+        }
         float time = level.getGameTime() + partialTick;
         var origin=blockEntity.getBlockPos();
         if (level.random.nextInt(14)==0) level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
@@ -117,6 +120,8 @@ public class HoverFlyerRenderer<T extends BlockEntity> implements BlockEntityRen
                 state, blocks.getBlockModel(state), 1, 1, 1, packedLight, packedOverlay,
                 net.neoforged.neoforge.client.model.data.ModelData.EMPTY, null);
 
+        if (blockEntity instanceof com.flytech.blockentity.FleetMachine machine)
+            FlightEffects.arms(machine,time,poseStack,buffer,blocks,packedLight);
         // The four motors rotate in opposing pairs around their individual shafts.
         VertexConsumer prop = buffer.getBuffer(RenderType.entityCutoutNoCull(PROPELLER));
         for (int x = 2; x <= 14; x += 12) {

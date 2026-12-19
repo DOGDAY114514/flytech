@@ -227,8 +227,15 @@ public final class FlyTechSelfTest {
             longFlight &= FlyerRegistry.shiftLayer(level, 289, 4);
             level.setBlockAndUpdate(POWER.above(134), Blocks.STONE.defaultBlockState());
         }
+        if (automated && ticks==865) CarrierTest.setup(event.getServer().overworld());
+        if (automated && ticks==977) longFlight &= CarrierTest.first(event.getServer().overworld());
+        if (automated && ticks==1037) longFlight &= CarrierTest.second(event.getServer().overworld());
+        if (automated && ticks==1067) CarrierTest.engage(event.getServer().overworld());
+        if (automated && ticks==1091) longFlight &= CarrierTest.disengage(event.getServer().overworld());
+        if (automated && ticks==1107) longFlight &= CarrierTest.move(event.getServer().overworld());
         if (automated && ticks==865) FleetTest.setup(event.getServer().overworld());
         if (automated && ticks==1010) longFlight &= FleetTest.check(event.getServer().overworld());
+        if (automated && ticks==1120) longFlight &= CarrierTest.crafted(event.getServer().overworld());
         if (automated && ticks==1120) longFlight &= FleetTest.cleanup(event.getServer().overworld());
         if (phase == 6 && (!automated || ticks >= 1120)) {
             if (automated) {

@@ -16,6 +16,38 @@ public class FleetMachine extends AeFlyerBlockEntity implements IStorageProvider
     public final InfiniteStorage vault;
     public String report = "";
     public int scan;
+    public final java.util.List<com.flytech.logic.Scout> flights=new java.util.ArrayList<>();
+    public final com.flytech.logic.Supply supply = new com.flytech.logic.Supply();
+    public boolean active;
+    public int docked=4, chargeBars;
+    public int[] hologram = new int[0];
+    public void syncVisual(boolean working, int[] shape) {
+        int resting=4-flights.size(),bars=options.getInt("charge")/256;
+        if (working==active && java.util.Arrays.equals(shape,hologram) && docked==resting && chargeBars==bars) return;
+        docked=resting; chargeBars=bars;
+        active=working; hologram=shape;
+        level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),2);
+    }
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider regs) {
+        var t=new CompoundTag();
+        t.putInt("docked",docked); t.putInt("bars",chargeBars);
+        t.putBoolean("active",active);
+        t.putIntArray("shape",hologram);
+        return t;
+    }
+    @Override public void handleUpdateTag(CompoundTag t, HolderLookup.Provider regs) {
+        docked=t.getInt("docked"); chargeBars=t.getInt("bars");
+        active=t.getBoolean("active");
+        hologram=t.getIntArray("shape");
+    }
+    @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+    @Override public void onDataPacket(net.minecraft.network.Connection c,
+            net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket packet,HolderLookup.Provider regs) {
+        handleUpdateTag(packet.getTag(),regs);
+    }
+    @Override public void setRemoved() { supply.cancel(); super.setRemoved(); }
     public FleetMachine(BlockPos p, BlockState s) {
         super(FlyTech.MODULE_BE.get(), p, s);
         kind = ((FleetBlock)s.getBlock()).id;

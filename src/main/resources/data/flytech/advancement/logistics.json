@@ -7,12 +7,7 @@
       "translate": "block.flytech.logistics"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.logistics"
-        }
-      ]
+      "translate": "guide.flytech.logistics.use"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -29,5 +24,10 @@
       }
     }
   },
-  "parent": "flytech:me_flyer"
+  "parent": "flytech:me_flyer",
+  "rewards": {
+    "recipes": [
+      "flytech:wireless_interface"
+    ]
+  }
 }

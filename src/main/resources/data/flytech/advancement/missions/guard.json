@@ -1,0 +1,21 @@
+{
+  "parent": "flytech:hangar",
+  "display": {
+    "title": {
+      "translate": "advancement.flytech.mission.guard"
+    },
+    "description": {
+      "translate": "advancement.flytech.mission.guard.desc"
+    },
+    "icon": {
+      "id": "flytech:hangar"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -7,12 +7,7 @@
       "translate": "item.flytech.chip_range"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.chip_range"
-        }
-      ]
+      "translate": "guide.flytech.chip_range.use"
     },
     "frame": "task",
     "announce_to_chat": false

@@ -45,13 +45,13 @@ public final class Automation {
             switch (m.kind) {
                 case "builder" -> build(l,m,storage);
                 case "harvester" -> harvest(l,m,storage);
-                case "logistics" -> transfer(l,m,storage);
+                case "logistics" -> transfer(l,m,storage,m.getBlockPos().below());
                 default -> { return; }
             }
             if (!m.options.getBoolean("work")) return;
         }
     }
-    private static boolean simple(ServerLevel l,BlockPos p,BlockState s) {
+    static boolean simple(ServerLevel l,BlockPos p,BlockState s) {
         return !s.isAir() && !s.hasBlockEntity() && s.getFluidState().isEmpty()
                 && s.getBlock().asItem() instanceof BlockItem item && item.getBlock()==s.getBlock()
                 && s.getDestroySpeed(l,p)>=0 && s.isCollisionShapeFullBlock(l,p)
@@ -68,7 +68,7 @@ public final class Automation {
         var l=p.serverLevel();
         for (int y=0;y<h;y++) for (int x=0;x<w;x++) for (int z=0;z<d;z++) {
             var pos=base.offset(x,y,z);
-            if (!l.isLoaded(pos)) return "请先加载选区";
+            if (!l.isLoaded(pos) || !Claims.allowed(l,pos,m)) return "选区未加载或无权限";
             var s=l.getBlockState(pos);
             if (!simple(l,pos,s)) continue;
             var e=new CompoundTag();
@@ -77,8 +77,9 @@ public final class Automation {
             list.add(e);
         }
         if (list.isEmpty()) return "选区内没有可复制的实心方块";
+        m.options.putLong("origin",base.subtract(m.getBlockPos()).asLong());
         m.options.put("plan",list); m.options.putBoolean("work",false); m.scan=0; m.setChanged();
-        return "已导入 "+list.size()+" 格 · 原点在建造机东侧";
+        return "已导入 "+list.size()+" 格 · 建造从东侧开始，修复使用原址";
     }
     private static void build(ServerLevel l,FleetMachine m,MEStorage storage) {
         var list=m.options.getList("plan",10);
@@ -100,13 +101,13 @@ public final class Automation {
             if (!Claims.allowed(l,p,m)) { m.report="领地保护"; return; }
             if (!simple(l,p,s) || !s.canSurvive(l,p)) { m.scan++; continue; }
             var key=AEItemKey.of(b.asItem());
-            if (storage.extract(key,1,MODULATE,SOURCE)!=1) { m.report="缺 "+key.getId().getPath(); return; }
+            if (storage.extract(key,1,MODULATE,SOURCE)!=1) { m.report="缺 "+key.getId().getPath(); Supply.need(m,key); return; }
             if (!l.setBlockAndUpdate(p,s)) refund(l,m,storage,key,1);
             m.report=(++m.scan)+"/"+list.size();
             return;
         }
     }
-    private static void refund(ServerLevel l,FleetMachine m,MEStorage storage,AEItemKey key,int count) {
+    static void refund(ServerLevel l,FleetMachine m,MEStorage storage,AEItemKey key,int count) {
         if (count<=0) return;
         int left=count-(int)storage.insert(key,count,MODULATE,SOURCE);
         if (left>0) Block.popResource(l,m.getBlockPos(),key.toStack(left));
@@ -138,8 +139,7 @@ public final class Automation {
             return;
         }
     }
-    private static void transfer(ServerLevel l,FleetMachine m,MEStorage storage) {
-        var p=m.getBlockPos().below();
+    static void transfer(ServerLevel l,FleetMachine m,MEStorage storage,BlockPos p) {
         if (!l.isLoaded(p) || !Claims.allowed(l,p,m)) { m.report="区域不可用"; return; }
         var inv=l.getCapability(Capabilities.ItemHandler.BLOCK,p,Direction.UP);
         var tank=l.getCapability(Capabilities.FluidHandler.BLOCK,p,Direction.UP);

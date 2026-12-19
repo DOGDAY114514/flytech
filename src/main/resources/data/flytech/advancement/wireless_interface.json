@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:wireless_interface"
+    },
+    "title": {
+      "translate": "block.flytech.wireless_interface"
+    },
+    "description": {
+      "translate": "guide.flytech.wireless_interface.use"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:wireless_interface"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:logistics"
+}

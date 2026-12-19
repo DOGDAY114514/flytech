@@ -7,12 +7,7 @@
       "translate": "item.flytech.frame_selector"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.frame_selector"
-        }
-      ]
+      "translate": "guide.flytech.frame_selector.use"
     },
     "frame": "task",
     "announce_to_chat": false

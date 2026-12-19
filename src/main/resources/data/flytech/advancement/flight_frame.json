@@ -7,12 +7,7 @@
       "translate": "item.flytech.flight_frame"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.flight_frame"
-        }
-      ]
+      "translate": "guide.flytech.flight_frame.use"
     },
     "frame": "task",
     "announce_to_chat": false,

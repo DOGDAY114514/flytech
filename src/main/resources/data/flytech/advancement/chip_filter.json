@@ -7,12 +7,7 @@
       "translate": "item.flytech.chip_filter"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.chip_filter"
-        }
-      ]
+      "translate": "guide.flytech.chip_filter.use"
     },
     "frame": "task",
     "announce_to_chat": false

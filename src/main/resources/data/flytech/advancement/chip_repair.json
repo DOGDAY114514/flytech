@@ -7,12 +7,7 @@
       "translate": "item.flytech.chip_repair"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.chip_repair"
-        }
-      ]
+      "translate": "guide.flytech.chip_repair.use"
     },
     "frame": "task",
     "announce_to_chat": false

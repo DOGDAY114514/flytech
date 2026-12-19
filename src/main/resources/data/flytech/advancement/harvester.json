@@ -7,12 +7,7 @@
       "translate": "block.flytech.harvester"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.harvester"
-        }
-      ]
+      "translate": "guide.flytech.harvester.use"
     },
     "frame": "task",
     "announce_to_chat": false

@@ -7,12 +7,7 @@
       "translate": "item.flytech.chip_loader"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.chip_loader"
-        }
-      ]
+      "translate": "guide.flytech.chip_loader.use"
     },
     "frame": "task",
     "announce_to_chat": false

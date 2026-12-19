@@ -7,12 +7,7 @@
       "translate": "block.flytech.chunk_destroyer"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "block.flytech.chunk_destroyer"
-        }
-      ]
+      "translate": "guide.flytech.chunk_destroyer.use"
     },
     "frame": "task",
     "announce_to_chat": false

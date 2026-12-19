@@ -7,12 +7,7 @@
       "translate": "item.flytech.chip_fortune"
     },
     "description": {
-      "translate": "advancement.flytech.get",
-      "with": [
-        {
-          "translate": "item.flytech.chip_fortune"
-        }
-      ]
+      "translate": "guide.flytech.chip_fortune.use"
     },
     "frame": "task",
     "announce_to_chat": false

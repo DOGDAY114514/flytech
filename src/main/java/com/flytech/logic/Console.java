@@ -90,6 +90,8 @@ public final class Console {
             s.local=null; s.id=id; s.index=0;
             return "已选择 #"+id+" · 潜行用平板右击机器绑定";
         }
+        if (remote(p) && (key.equals("preview") || key.equals("launch")))
+            return Ship.command(p,s.id,arg,key.equals("launch"));
         if (key.equals("next")) { s.index++; return "已切换飞行层"; }
         if (key.equals("shift") && s.id>0 && remote(p)) {
             var a=current(p,s);
@@ -103,7 +105,7 @@ public final class Console {
                 case "rgb" -> { g.putInt(key,Math.clamp(Integer.parseInt(arg.replace("#",""),16),0,0xffffff)); return "已设置颜色"; }
                 case "alpha" -> { g.putInt(key,Math.clamp(Integer.parseInt(arg),0,255)); return "已设置透明度"; }
                 case "mobs" -> { g.putString(key,ids(arg)); return "已更新生物名单"; }
-                case "pulse","hide","exclude","floor","dry","pickup","flight" -> {
+                case "pulse","hide","exclude","floor","dry","pickup","flight","shield" -> {
                     g.putBoolean(key,!g.getBoolean(key)); return "已更新基地设置";
                 }
                 case "allow","pilots" -> {
@@ -124,7 +126,44 @@ public final class Console {
         var o=m.options;
         if (key.equals("eject")) { m.eject(); return "芯片已弹出"; }
         if (m instanceof FleetMachine fm) {
-            if (key.equals("capture") && fm.kind.equals("builder")) return Automation.capture(p,fm);
+            fm.setChanged();
+            if (key.equals("mark") && fm.kind.equals("mothership") && s.id>0 && FleetData.owner(g,p))
+                return Ship.mark(p,fm);
+            if (fm.kind.equals("recycler")) {
+                if (key.equals("void")) {
+                    if (!o.getBoolean("void") && (!arg.equals("DELETE") || Supply.item(fm)==null || !o.contains("limit")))
+                        return "设定物品和保留量，输入 DELETE 确认销毁超额";
+                    o.putBoolean("void",!o.getBoolean("void")); o.putBoolean("work",false);
+                    return "模式已切换，请核对后启动";
+                }
+                if (List.of("filter","limit").contains(key)) { o.putBoolean("void",false); o.putBoolean("work",false); }
+            }
+            if (key.equals("role") && fm.kind.equals("hangar")) {
+                o.putInt("role",(o.getInt("role")+1)%4);
+                o.putBoolean("work",false); fm.scan=0;
+                return "任务已切换，启动后派遣";
+            }
+            if (key.equals("target") && List.of("hangar","wireless_interface").contains(fm.kind)) {
+                var sel=FlyerSelection.get(p);
+                if (sel==null || !l.isLoaded(sel.a()) || !Claims.allowed(l,sel.a(),fm)
+                        || !sel.a().closerThan(fm.getBlockPos(),fm.chip("range")?129:65)) return "请在航程内用框选器选容器为 A 点";
+                o.putLong("target",sel.a().asLong()); o.putBoolean("work",false);
+                return "已绑定 "+sel.a().toShortString();
+            }
+            if (List.of("builder","hangar","projector").contains(fm.kind)) {
+                if (key.equals("capture")) return Automation.capture(p,fm);
+                if (key.equals("saveplan") && !o.getList("plan",10).isEmpty()) {
+                    blueprints(p).put("flytechBlueprint",o.getList("plan",10).copy());
+                    return "已保存至个人蓝图槽";
+                }
+                if (key.equals("readplan")) {
+                    var plan=blueprints(p).getList("flytechBlueprint",10);
+                    if (plan.isEmpty()) return "个人蓝图槽为空";
+                    o.put("plan",plan.copy()); o.putLong("origin",BlockPos.ZERO.east().asLong());
+                    o.putBoolean("work",false); fm.scan=0;
+                    return "已载入 "+plan.size()+" 格，原点在设备东侧";
+                }
+            }
             if (key.equals("travel") && fm.kind.equals("spatial") && fm.isOnline() && fm.enabled() && fm.fleet()>0) {
                 for (var v:Fleet.devices) if (v instanceof FleetMachine dest && dest!=fm && dest.kind.equals("spatial")
                         && dest.fleet()==fm.fleet() && dest.options.getInt("band")==o.getInt("band")
@@ -172,6 +211,12 @@ public final class Console {
         }
         return "已更新设备";
     }
+    private static CompoundTag blueprints(ServerPlayer p) {
+        var data=p.getPersistentData();
+        String key=net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG;
+        if (!data.contains(key)) data.put(key,new CompoundTag());
+        return data.getCompound(key);
+    }
     private static String ids(String text) {
         if (text.isBlank()) return "";
         return String.join(",",Arrays.stream(text.split(",")).map(String::trim).map(ResourceLocation::parse).map(Object::toString).toList());
@@ -212,6 +257,16 @@ public final class Console {
                     d instanceof AeFlyerBlockEntity dev && dev.gridNode()!=null && dev.gridNode().getGrid()==a.grid()))
                 t.putBoolean("linked",true);
             if (d instanceof FleetMachine fm) t.putString("report",fm.report);
+            if (!d.enabled()) t.putString("report","暂停或红石");
+            else if (d instanceof AeFlyerBlockEntity ae) {
+                var node=ae.gridNode();
+                var reason=node==null || node.getConnections().isEmpty() ? "未连接" :
+                        !node.isPowered() ? "缺电" : !node.hasGridBooted() ? "启动中" :
+                        !node.meetsChannelRequirements() ? "频道不足" : "";
+                if (!reason.isEmpty()) t.putString("report",reason);
+                else if (t.getString("report").isBlank() || t.getString("report").equals("在线"))
+                    t.putString("report","频道 "+node.getUsedChannels()+"/"+node.getMaxChannels());
+            } else if (!t.getBoolean("ok")) t.putString("report","检查锚点");
             points.add(t);
         }
         n.put("points",points);
