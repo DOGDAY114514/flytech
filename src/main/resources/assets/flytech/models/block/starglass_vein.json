@@ -1,0 +1,109 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "flytech:block/starglass_vein",
+    "skin": "flytech:block/starglass_vein"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#skin",
+          "cullface": "down",
+          "neoforge_data": {
+            "block_light": 13,
+            "sky_light": 13
+          }
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#skin",
+          "cullface": "up",
+          "neoforge_data": {
+            "block_light": 13,
+            "sky_light": 13
+          }
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#skin",
+          "cullface": "north",
+          "neoforge_data": {
+            "block_light": 13,
+            "sky_light": 13
+          }
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#skin",
+          "cullface": "east",
+          "neoforge_data": {
+            "block_light": 13,
+            "sky_light": 13
+          }
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#skin",
+          "cullface": "south",
+          "neoforge_data": {
+            "block_light": 13,
+            "sky_light": 13
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#skin",
+          "cullface": "west",
+          "neoforge_data": {
+            "block_light": 13,
+            "sky_light": 13
+          }
+        }
+      }
+    }
+  ]
+}

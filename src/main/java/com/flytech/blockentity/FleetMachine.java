@@ -3,6 +3,7 @@ package com.flytech.blockentity;
 import com.flytech.FlyTech;
 import com.flytech.block.FleetBlock;
 import com.flytech.storage.InfiniteStorage;
+import com.flytech.logic.FlyingStorage;
 import appeng.api.networking.*;
 import appeng.api.storage.*;
 import appeng.api.stacks.*;
@@ -13,7 +14,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class FleetMachine extends AeFlyerBlockEntity implements IStorageProvider {
     public final String kind;
+    public final com.flytech.logic.DeckProvider deck=new com.flytech.logic.DeckProvider(this);
     public final InfiniteStorage vault;
+    public final FlyingStorage bus;
+    public final com.flytech.logic.Plant plant;
     public String report = "";
     public int scan;
     public final java.util.List<com.flytech.logic.Scout> flights=new java.util.ArrayList<>();
@@ -47,27 +51,32 @@ public class FleetMachine extends AeFlyerBlockEntity implements IStorageProvider
             net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket packet,HolderLookup.Provider regs) {
         handleUpdateTag(packet.getTag(),regs);
     }
-    @Override public void setRemoved() { supply.cancel(); super.setRemoved(); }
+    @Override public void setRemoved() { supply.cancel(); if(plant!=null) plant.close(); super.setRemoved(); }
     public FleetMachine(BlockPos p, BlockState s) {
         super(FlyTech.MODULE_BE.get(), p, s);
         kind = ((FleetBlock)s.getBlock()).id;
-        vault = new InfiniteStorage(s.getBlock().getName(), ignored -> setChanged(),true);
+        plant = com.flytech.logic.Plant.supports(kind) ? new com.flytech.logic.Plant(this) : null;
+        bus = kind.equals("flying_storage_bus") || kind.startsWith("area_") ? new FlyingStorage(this) : null;
+        vault = new InfiniteStorage(s.getBlock().getName(), ignored -> setChanged(),true,kind.equals("area_pattern"));
     }
     @Override protected double idlePower() { return kind.equals("graphite_cable") ? 0.1 : 2; }
     @Override protected Item icon() { return getBlockState().getBlock().asItem(); }
     @Override protected void configure(IManagedGridNode n) {
+        n.addService(appeng.api.networking.crafting.ICraftingProvider.class,deck);
         switch (kind) {
             case "graphite_cable", "quantum", "spatial", "wireless" -> n.setFlags(GridFlags.DENSE_CAPACITY);
-            case "graphite_storage" -> {
+            case "graphite_storage", "flying_storage_bus" -> {
                 n.setFlags(GridFlags.REQUIRE_CHANNEL);
                 n.addService(IStorageProvider.class, this);
             }
             default -> n.setFlags(GridFlags.REQUIRE_CHANNEL);
         }
     }
-    @Override public void mountInventories(IStorageMounts mounts) { mounts.mount(vault, 0); }
+    @Override public void mountInventories(IStorageMounts mounts) { mounts.mount(bus == null ? vault : bus, 0); }
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider regs) {
+        deck.saveMatrix();
         super.saveAdditional(tag, regs);
+        if(plant!=null) plant.save(tag,regs);
         ListTag list = new ListTag();
         vault.view().forEach((key,count) -> {
             var entry = new CompoundTag();
@@ -79,6 +88,7 @@ public class FleetMachine extends AeFlyerBlockEntity implements IStorageProvider
     }
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider regs) {
         super.loadAdditional(tag, regs);
+        if(plant!=null) plant.load(tag,regs);
         vault.view().clear();
         for (var el : tag.getList("vault", 10)) {
             var e = (CompoundTag)el;

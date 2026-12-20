@@ -27,7 +27,6 @@
   "parent": "flytech:flight_frame",
   "rewards": {
     "recipes": [
-      "flytech:me_flyer",
       "flytech:status_controller"
     ]
   }

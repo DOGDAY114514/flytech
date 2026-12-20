@@ -582,7 +582,7 @@ public final class FlyerRegistry {
         List<BlockPos> out = new ArrayList<>();
         if (!isController(level, flyer.getBlockPos().below())) return out;
         BlockPos p = flyer.getBlockPos().below(2);
-        for (int i = 0; i < tier.perRow; i++, p = p.below()) {
+        for (int i = 0; i < Math.min(256,tier.perRow*flyer.cards.speed()); i++, p = p.below()) {
             if (!isController(level, p)) {
                 break;
             }

@@ -104,12 +104,25 @@ public class FlyTech {
                     com.flytech.logic.Scout::new, net.minecraft.world.entity.MobCategory.MISC).sized(.6f,.4f)
                     .noSave().fireImmune().clientTrackingRange(8).updateInterval(1).build("flytech:scout"));
 
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.flytech.logic.Flagship>> FLAGSHIP =
+            ENTITIES.register("flagship", () -> net.minecraft.world.entity.EntityType.Builder.<com.flytech.logic.Flagship>of(
+                    com.flytech.logic.Flagship::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(11f,3.2f).fireImmune().clientTrackingRange(32).updateInterval(1).build("flytech:flagship"));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.flytech.logic.Interceptor>> INTERCEPTOR =
+            ENTITIES.register("interceptor", () -> net.minecraft.world.entity.EntityType.Builder.<com.flytech.logic.Interceptor>of(
+                    com.flytech.logic.Interceptor::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(3f,2.4f).noSave().fireImmune().clientTrackingRange(16).updateInterval(1).build("flytech:interceptor"));
+    public static final DeferredItem<com.flytech.item.NavMarker> NAV_MARKER = ITEMS.register("nav_marker", com.flytech.item.NavMarker::new);
+
     public static final java.util.Map<String, DeferredBlock<FleetBlock>> MODULES = new java.util.LinkedHashMap<>();
     public static final java.util.Map<String, DeferredItem<FleetTool>> CHIPS = new java.util.LinkedHashMap<>();
     public static final DeferredItem<FleetTool> REMOTE = ITEMS.register("remote", () -> new FleetTool(""));
     public static final DeferredBlock<com.flytech.block.FieldBlock> FIELD = BLOCKS.register("energy_floor", com.flytech.block.FieldBlock::new);
+    public static final java.util.Map<String, DeferredItem<Item>> INDUSTRY = new java.util.LinkedHashMap<>();
     static {
-        for (String id : "logistics builder harvester spatial quantum weather wireless graphite_cable graphite_terminal graphite_storage hangar mothership projector portal wireless_interface fabricator stock_keeper recycler".split(" ")) {
+        for (String id : "pure_starglass superconducting_starglass quantum_starglass void_starglass eternal_starglass industrial_singularity quantum_armor void_pack genesis_wand matter_gun crystal_wings quantum_porter omni_tool".split(" "))
+            INDUSTRY.put(id, ITEMS.register(id, () -> com.flytech.logic.Equipment.create(id)));
+        for (String id : "area_import area_export area_power area_pattern area_tick area_repair area_builder area_demolisher area_farm area_balance crystal_garden crystal_refinery reconstructor singularity_press resonator industry_hub quantum_matrix fusion_reactor void_rift space_elevator artificial_sun dimension_core dyson_sphere ship_mine ship_replicator ship_collector ship_production ship_transport ship_satellite ship_hangar flying_storage_bus logistics builder harvester spatial quantum weather wireless graphite_cable graphite_terminal graphite_storage hangar mothership projector portal wireless_interface fabricator stock_keeper recycler".split(" ")) {
             var block = BLOCKS.register(id, () -> new FleetBlock(id));
             MODULES.put(id, block);
             ITEMS.registerSimpleBlockItem(block);
@@ -198,12 +211,16 @@ public class FlyTech {
                         output.accept(CARD_V.get());
                         output.accept(CARD_VI.get());
                         output.accept(REMOTE.get());
+                        output.accept(NAV_MARKER.get());
+                        com.flytech.block.StarGlass.display(output);
                         MODULES.values().forEach(b -> output.accept(b.get()));
+                        INDUSTRY.values().forEach(i -> output.accept(i.get()));
                         CHIPS.values().forEach(c -> output.accept(c.get()));
                     })
                     .build());
 
     public FlyTech(IEventBus modBus, ModContainer container) {
+        com.flytech.block.StarGlass.register(modBus);
         ENTITIES.register(modBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.flytech.logic.Defence::explosion);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.flytech.logic.Defence::projectile);
@@ -213,6 +230,8 @@ public class FlyTech {
         MENUS.register(modBus);
         TABS.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, FlyTechConfig.SPEC);
+        NeoForge.EVENT_BUS.addListener(com.flytech.logic.Cards::use);
+        NeoForge.EVENT_BUS.addListener(com.flytech.logic.Equipment::tick);
         modBus.addListener(this::registerCapabilities);
         modBus.addListener(FlyTech::registerPayloads);
         modBus.addListener((net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent e) -> e.register(Fleet.TICKETS));
@@ -256,6 +275,10 @@ public class FlyTech {
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(AECapabilities.IN_WORLD_GRID_NODE_HOST,
                 FLY_CONTROLLER_BE.get(), (be, side) -> be);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                MODULE_BE.get(), (m, side) -> m.plant);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                MODULE_BE.get(), (m, side) -> m.plant);
         event.registerBlockEntity(AECapabilities.IN_WORLD_GRID_NODE_HOST, MODULE_BE.get(), (be, side) -> be);
         event.registerBlockEntity(AECapabilities.IN_WORLD_GRID_NODE_HOST,
                 POWER_FLYER_BE.get(), (be, side) -> be);

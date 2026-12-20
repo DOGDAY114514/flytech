@@ -156,7 +156,7 @@ public class PowerFlyerBlockEntity extends AeFlyerBlockEntity {
                 if (other != level) collectTargets(other, getBlockPos(), own, targets, false);
             }
         }
-        double budget = FlyTechConfig.POWER_FLYER_TRANSFER.get();
+        double budget = FlyTechConfig.POWER_FLYER_TRANSFER.get()*cards.speed();
         if (options.getInt("limit") > 0) budget = Math.min(budget, options.getInt("limit"));
         var priority = com.flytech.logic.Fleet.receivers(this, targets, own);
         Set<IGrid> donors = new HashSet<>();

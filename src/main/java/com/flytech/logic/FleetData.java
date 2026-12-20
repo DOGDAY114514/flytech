@@ -9,6 +9,7 @@ import java.util.*;
 
 public final class FleetData extends SavedData {
     public final CompoundTag groups;
+    final Map<Integer,RecipeRouting> routing=new HashMap<>();
     private FleetData(CompoundTag tag) { groups = tag; }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider regs) { return groups.copy(); }
     public static FleetData get(ServerLevel level) {

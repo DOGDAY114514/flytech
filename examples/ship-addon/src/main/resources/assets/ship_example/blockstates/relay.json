@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "ship_example:block/relay"
+    }
+  }
+}

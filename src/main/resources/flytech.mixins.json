@@ -6,12 +6,20 @@
   "mixins": [
     "ControllerValidatorMixin",
     "ClimateMixin",
-    "SnowMixin"
+    "SnowMixin",
+    "GuardianCannonMixin",
+    "CarrierCpuAccess",
+    "CarrierCpuMixin",
+    "CarrierParallelMixin",
+    "CarrierJobAccess",
+    "CarrierProgressAccess",
+    "ContainerLockAccess"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
-    "ClientRainMixin"
+    "ClientRainMixin",
+    "CarrierCameraMixin"
   ]
 }

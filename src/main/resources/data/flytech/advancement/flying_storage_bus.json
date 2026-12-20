@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:flying_storage_bus"
+    },
+    "title": {
+      "translate": "block.flytech.flying_storage_bus"
+    },
+    "description": {
+      "translate": "guide.flytech.flying_storage_bus.use"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:flying_storage_bus"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:me_flyer"
+}

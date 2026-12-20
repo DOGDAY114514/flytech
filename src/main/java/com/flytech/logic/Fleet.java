@@ -68,7 +68,8 @@ public final class Fleet {
     }
     static Layer nearest(OwnedMachine m) {
         Layer best=null;
-        double limit=m.chip("range") ? 128*128 : 64*64;
+        double radius=Math.min(256,(m.chip("range")?128:64)+4*(m.cards.speed()-1));
+        double limit=radius*radius;
         for (var a:layers) {
             if (a.level!=m.getLevel() || a.id!=m.fleet() || a.hub==null || a.flyers.getFirst().isRemoved() || LayerMover.isMoving(a.level)) continue;
             for (var f:a.flyers) {
@@ -102,7 +103,9 @@ public final class Fleet {
                 && es.extractAEPower(amount,Actionable.MODULATE,PowerMultiplier.ONE)>=amount-0.001;
     }
     static void tick(MinecraftServer server,int tick) {
+        FleetCloud.get(server.overworld()).reconcile();
         Defence.tick(server,tick);
+        Equipment.players(server,tick);
         if (tick%10!=0) return;
         var machines=List.copyOf(devices);
         Set<Link> wanted=new HashSet<>();
@@ -117,11 +120,14 @@ public final class Fleet {
                 sc.project(points);
             }
             if (m instanceof FleetMachine visual) {
+                visual.deck.updateScores();
                 boolean on=m.enabled() && visual.isOnline() && m.options.getBoolean("work");
-                visual.syncVisual(on, on && visual.kind.equals("projector") ?
+                if (visual.bus==null && visual.plant==null) visual.syncVisual(on, on && visual.kind.equals("projector") ?
                         Supply.projection(visual) : new int[0]);
                 if (!on) visual.supply.cancel();
             }
+            if (m instanceof FleetMachine pad && pad.kind.equals("mothership") && pad.options.contains("buildAt"))
+                Airframe.complete(l,pad);
             if (!m.enabled()) {
                 if (m instanceof FleetMachine disabled) disabled.report="暂停";
                 continue;
@@ -141,7 +147,7 @@ public final class Fleet {
             }
             if (!(m instanceof AeFlyerBlockEntity)) continue;
             FleetMachine fm=m instanceof FleetMachine f ? f : null;
-            if (a!=null && n!=a.hub && (m.chip("wireless") || fm!=null &&
+            if (a!=null && n!=a.hub && (fm==null || fm.bus==null || fm.fleet()!=0) && (m.chip("wireless") || fm!=null &&
                     (((FleetBlock)m.getBlockState().getBlock()).drone || fm.kind.equals("wireless"))))
                 wanted.add(new Link(n,a.hub));
             if (fm==null) continue;
@@ -175,12 +181,15 @@ public final class Fleet {
             try { links.put(pair,GridHelper.createConnection(pair.a,pair.b)); }
             catch (IllegalStateException ex) { FlyTech.LOGGER.debug("AE link unavailable",ex); }
         }
+        for (var device:machines) if(device instanceof FleetMachine m && m.plant!=null && m.bus==null
+                && !m.isRemoved() && m.getLevel() instanceof ServerLevel l && !LayerMover.isMoving(l)) m.plant.update(l);
+        FlyingStorage.refresh(machines);
         for (var t:tickets) if (!keep.contains(t)) t.apply(false);
         for (var t:keep) if (!tickets.contains(t)) t.apply(true);
         tickets.clear(); tickets.addAll(keep);
         for (var a:layers) if (a.formed && !LayerMover.isMoving(a.level)) base(a,weather.contains(a));
         for (var p:server.getPlayerList().getPlayers()) {
-            boolean grant=false,dry=false;
+            boolean grant=Equipment.wings(p),dry=false;
             for (var a:layers) if (a.level==p.level() && a.inside(p.getX(),p.getY(),p.getZ())) {
                 grant |= a.active("flight") && (FleetData.owner(a.profile,p) || FleetData.listed(a.profile,"pilots",p));
                 dry |= a.dry;
@@ -281,6 +290,7 @@ public final class Fleet {
     public static void stop(MinecraftServer s) {
         s.getPlayerList().getPlayers().forEach(Fleet::logout);
         tickets.forEach(t -> t.apply(false));
+        FactoryCatalog.reset();
         tickets.clear(); devices.clear(); layers.clear(); links.clear();
     }
 }

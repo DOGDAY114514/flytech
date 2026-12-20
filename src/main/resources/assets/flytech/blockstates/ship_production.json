@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "flytech:block/ship_production"
+    }
+  }
+}

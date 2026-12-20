@@ -15,6 +15,7 @@ public final class FlyTechConfig {
     private static final Set<Block> PROTECTED_CACHE = new HashSet<>();
     private static List<? extends String> cachedProtected = List.of();
 
+    public static final ModConfigSpec.IntValue SHIP_MAX_BLOCKS;
     public static final ModConfigSpec.IntValue DESTROYER_ENERGY_PER_BLOCK;
     public static final ModConfigSpec.IntValue DESTROYER_BLOCKS_PER_TICK;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DESTROYER_PROTECTED;
@@ -27,6 +28,12 @@ public final class FlyTechConfig {
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+
+        builder.comment("天空母舰").push("mothership");
+        SHIP_MAX_BLOCKS = builder
+                .comment("一次移动的非空气方块数。大船会增加单刻耗时和内存占用，选区体积仍限制在 32768 格。")
+                .defineInRange("maxBlocks", 4096, 1, 32768);
+        builder.pop();
 
         builder.comment("飞行区块破坏器").push("destroyer");
         DESTROYER_ENERGY_PER_BLOCK = builder

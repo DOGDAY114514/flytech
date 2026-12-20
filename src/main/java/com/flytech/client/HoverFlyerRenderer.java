@@ -48,7 +48,8 @@ public class HoverFlyerRenderer<T extends BlockEntity> implements BlockEntityRen
 
     @Override
     public boolean shouldRenderOffScreen(T entity) {
-        return entity instanceof MeFlyerBlockEntity flyer && flyer.isShieldLeader();
+        return entity instanceof MeFlyerBlockEntity flyer && flyer.isShieldLeader()
+                || entity instanceof com.flytech.blockentity.FleetMachine m && (m.bus!=null||m.plant!=null) && m.active;
     }
 
     @Override
@@ -71,6 +72,14 @@ public class HoverFlyerRenderer<T extends BlockEntity> implements BlockEntityRen
         var origin=blockEntity.getBlockPos();
         if (level.random.nextInt(14)==0) level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
                 origin.getX()+.5,origin.getY()+.22,origin.getZ()+.5,0,-.045,0);
+        if (blockEntity instanceof com.flytech.blockentity.FleetMachine m && m.bus!=null
+                && m.active && m.hologram.length==2) {
+            var lines=buffer.getBuffer(RenderType.lines());
+            float dx=m.hologram[0], dz=m.hologram[1], u=(time*.014f)%1;
+            Projection.beam(poseStack,lines,.5f,.54f,.5f,dx,0,dz,0x26e8d4,178);
+            Projection.beam(poseStack,lines,.5f+u*.92f*dx,.54f,.5f+u*.92f*dz,
+                    dx*.08f,0,dz*.08f,0xcaffff,255);
+        }
         if (blockEntity instanceof MeFlyerBlockEntity f) {
             var lines=buffer.getBuffer(RenderType.lines());
             if (f.link!=0) {

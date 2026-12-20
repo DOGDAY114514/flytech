@@ -26,6 +26,9 @@ public final class FleetScreen extends Screen {
         page=n.contains("kind") && !n.getString("kind").equals("status_controller") ? 3 : 0;
     }
     public static void accept(CompoundTag n) {
+        if (n.contains("round")) { FlightInput.tracer(n); return; }
+        if (n.contains("industryFx")) { IndustryEffects.receive(n); return; }
+        if (n.contains("bridge")) { BridgeScreen.receive(n); return; }
         if (n.contains("rain")) { indoor=n.getBoolean("rain"); return; }
         var mc=Minecraft.getInstance();
         if (n.getBoolean("open")) mc.setScreen(new FleetScreen(n));
@@ -93,6 +96,7 @@ public final class FleetScreen extends Screen {
             case 1 -> settings(g);
             case 2 -> devices(g);
             case 3 -> local(g);
+            case 5 -> hologram(g);
             default -> groups(g);
         }
         if (data.getBoolean("remote")) button(g,"选中 / 新建",190,192,70,"id?",false);
@@ -183,13 +187,83 @@ public final class FleetScreen extends Screen {
         label(g,"绿色 在线   /   红色 断线或暂停",15,166,MUTED,184);
         button(g,"上页",211,162,42,"~-7",false);button(g,"下页",258,162,42,"~7",false);
     }
+    private void industry(GuiGraphics g,CompoundTag o,String kind){
+        String fe=data.getInt("buffer")+" FE";
+        if(Set.of("industry_hub","ship_production","dimension_core").contains(kind)&&data.contains("metrics")){
+            label(g,data.getString("metrics"),15,69,TEXT,286);
+            label(g,data.getString("energy"),15,82,PURPLE,285);
+            label(g,data.getString("job").isBlank()?data.getString("status"):data.getString("job"),15,96,CYAN,285);
+            String stock=data.getString("sample")+"   "+data.getLong("stock")+"   /   "+data.getLong("low")+" → "+data.getLong("goal");
+            label(g,stock,15,110,GREEN,286);
+            label(g,data.getString("analysis").isEmpty()?"输入   minecraft:iron_ingot,100,1000":data.getString("analysis"),15,123,MUTED,288);
+            row(g,o,139,"设置目标/goal?","下一目标/cycle","试算缺料/analyze","全息图/@5");
+            if(kind.equals("dimension_core"))row(g,o,161,"搭建锚点/assemble","弹出卡/eject","暂停/pause");
+            else row(g,o,161,"弹出升级/eject","暂停/pause");
+            return;
+        }
+        label(g,"AE "+data.getString("cards")+"    "+fe,15,70,TEXT,286);
+        row(g,o,86,"弹出升级/eject","暂停/pause","放入原料/feed","取出缓存/collect");
+        String info="可接 ME 或 FE · 原料也可从漏斗输入";
+        if(kind.startsWith("area_"))info="同高同号四角 · 任意角供电 · 默认 0 号可用";
+        switch(kind){
+            case "area_builder" -> {
+                row(g,o,108,"框选/capture","文件名/file?","保存/saveplan","读取/readplan",o.getBoolean("work")?"停止/work":"启动/work");
+                info="服务器 schematics · 输入文件名和扩展名 · 已载入 "+o.getInt("size")+" 格";
+            }
+            case "area_demolisher" -> {
+                row(g,o,108,"拆除层数/depth?",o.getBoolean("work")?"停机/work":"确认拆除/work?");
+                info="从本层向下 "+Math.max(1,o.getInt("depth"))+" 层，输入 CLEAR 确认";
+            }
+            case "area_export","crystal_refinery","reconstructor","ship_replicator","singularity_press" -> {
+                row(g,o,108,"设置资源 ID/filter?");
+                info="资源  "+o.getString("filter")+"   首槽  "+data.getString("material");
+            }
+            case "ship_satellite" -> row(g,o,108,o.getBoolean("work")?"停止采集/work":"发射卫星/work");
+            case "ship_transport" -> row(g,o,108,"输入航点编号后传送选区/jumpzone?");
+            case "area_farm" -> info="本层及向下八格 · 加速卡催熟 / 容量卡增产";
+            default -> {
+                if(com.flytech.logic.Structure.radius(kind)>0){
+                    row(g,o,108,"一键搭建 /assemble");
+                    info="缺 "+data.getInt("missing")+" 个星璃水晶块 · 由背包或 ME 提供";
+                }
+            }
+        }
+        label(g,info,15,135,CYAN,287);
+        label(g,"升级卡右击安装  ·  G 查看演示",15,159,MUTED,284);
+    }
+    private void hologram(GuiGraphics g){
+        var nodes=data.getList("points",10);
+        if(nodes.isEmpty())return;
+        double angle=ticks*.012,cos=Math.cos(angle),sin=Math.sin(angle);
+        var center=BlockPos.of(nodes.getCompound(0).getLong("pos"));
+        double r=5;
+        for(var entry:nodes)r=Math.max(r,Math.sqrt(center.distSqr(BlockPos.of(((CompoundTag)entry).getLong("pos")))));
+        for(int j=-4;j<=4;j++){
+            line(g,159+j*14-62,116+j*6+28,159+j*14+62,116+j*6-28,0xff28314c);
+            line(g,159+j*14-62,116-j*6-28,159+j*14+62,116-j*6+28,0xff28314c);
+        }
+        String hover="全息图 · "+nodes.size()+" 台";
+        for(var entry:nodes){
+            var n=(CompoundTag)entry;
+            var pos=BlockPos.of(n.getLong("pos")).subtract(center);
+            int px=159+(int)((pos.getX()*cos+pos.getZ()*sin)*110/r);
+            int py=116+(int)((pos.getZ()*cos-pos.getX()*sin)*36/r);
+            int height=(int)(pos.getY()*36/r)+9;
+            int color=n.getBoolean("ok")?CYAN:RED;
+            line(g,px,py,px,py-height,color);
+            box(g,px-3,py-height-3,7,7,0xff15192a);box(g,px-2,py-height-2,5,5,color);
+            if(Math.abs(mx-px)<6&&Math.abs(my-py+height)<6)hover=Component.translatable("block.flytech."+n.getString("kind")).getString()+" · "+n.getString("report");
+        }
+        label(g,hover,15,53,CYAN,280);
+    }
     private void local(GuiGraphics g) {
         if (!data.contains("kind")) { label(g,"请用平板右击设备进入本机设置",16,60,MUTED,284); return; }
         var o=data.getCompound("options");
         String k=data.getString("kind");
         label(g,Component.translatable("block.flytech."+k).getString()+"   "+data.getString("report"),15,55,CYAN,288);
+        if(com.flytech.logic.Plant.supports(k)){industry(g,o,k);return;}
         var slots=data.getString("slots").isBlank() ? new String[0] : data.getString("slots").split(",");
-        label(g,"芯片 "+slots.length+"/6   "+String.join("  ",Arrays.stream(slots).map(id ->
+        label(g,"AE "+data.getString("cards")+"   芯片 "+slots.length+"/6   "+String.join("  ",Arrays.stream(slots).map(id ->
                 Component.translatable("item.flytech.chip_"+id).getString().replace("芯片","")).toList()),15,70,TEXT,284);
         row(g,o,85,"弹出芯片/eject","暂停/pause","区块 X/cx?","区块 Z/cz?");
         switch (k) {
@@ -203,7 +277,12 @@ public final class FleetScreen extends Screen {
                     return;
                 }
             }
-            case "mothership" -> row(g,o,107,"标记船体/mark","预检 XYZ/preview?","确认移动/launch");
+            case "mothership" -> {
+                row(g,o,107,"标记船体/mark","预检 XYZ/preview?","确认移动/launch");
+                button(g,"进入舰桥  ·  一键组装  /  网络  /  航点",14,130,290,"bridge",true);
+                label(g,"旧船平移请手持平板输入 8,0,0，预检后确认",15,163,TEXT,286);
+                return;
+            }
             case "wireless_interface" -> row(g,o,107,"绑定 A/target","过滤/filter?","导出/export","运行/work");
             case "stock_keeper","recycler" -> {
                 row(g,o,107,"物品 ID/filter?","保留量/limit?","运行/work");
@@ -217,6 +296,7 @@ public final class FleetScreen extends Screen {
             case "fabricator" -> row(g,o,107,"允许自动提交建材合成/work");
             case "portal" -> row(g,o,107,"设置频段/band?","激活传送门/work");
             case "harvester" -> row(g,o,108,"运行/work","采矿模式/mine","资源 ID/filter?");
+            case "flying_storage_bus" -> label(g,"同一人放置四角 · 同高度同编号 · 任一角接网",15,111,MUTED,282);
             case "logistics" -> row(g,o,108,"运行/work","导出模式/export","资源 ID/filter?");
             case "chunk_destroyer" -> row(g,o,108,"最低 Y/bottom?","过滤/filter?","回填/fill","掉落表/loot");
             case "spatial" -> row(g,o,108,"频段/band?","空间传送/travel");
@@ -229,6 +309,7 @@ public final class FleetScreen extends Screen {
             case "power_flyer" -> "优先级 "+o.getInt("priority")+"   上限 "+o.getInt("limit")+" AE";
             case "quantum","spatial" -> "频段 "+o.getInt("band");
             case "graphite_terminal" -> data.getString("inventory");
+            case "flying_storage_bus" -> "向下 64 格，边线除外。直接读写物品和流体，不搬空容器。";
             case "builder" -> "在机器东侧向东、南、上方建造";
             case "projector" -> "导入选区或读取蓝图，启动后在上方旋转预览";
             case "mothership" -> "手持平板 · 输入位移如 8,0,0 · 预检后确认";

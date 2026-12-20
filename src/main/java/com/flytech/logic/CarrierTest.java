@@ -169,6 +169,55 @@ final class CarrierTest {
         FlyTech.LOGGER.info("[fleet-test] wirelessFluidIn={}",drained);
         return build && reserve && drained && Supply.projection(pad).length==8;
     }
+    // Only exercised in a disposable world with the separate QA addon and both flags.
+    static final BlockPos JUMP=new BlockPos(12,1,0);
+    static final BlockPos RELAY=P.east(3).above();
+    static final BlockPos DISPENSER=P.east(4).above();
+    static boolean adapterChecks(ServerLevel l) {
+        var player=FakePlayerFactory.getMinecraft(l);
+        var id=ResourceLocation.parse("ship_example:relay");
+        if (!BuiltInRegistries.BLOCK.containsKey(id)) return false;
+        l.setBlockAndUpdate(RELAY,Blocks.JUKEBOX.defaultBlockState());
+        boolean unknown=Ship.command(player,75,"12,1,0",false).contains("未适配");
+        l.setBlockAndUpdate(RELAY,BuiltInRegistries.BLOCK.get(id).defaultBlockState());
+        var be=l.getBlockEntity(RELAY);
+        var tag=be.saveWithFullMetadata(l.registryAccess());
+        tag.putInt("counter",23);
+        tag.putLong("anchor",P.below(4).asLong());
+        be.loadWithComponents(tag,l.registryAccess());
+        boolean partial=Ship.command(player,75,"12,1,0",false).contains("框入");
+        tag.putLong("anchor",RELAY.below().asLong());
+        be.loadWithComponents(tag,l.registryAccess());
+        l.setBlockAndUpdate(DISPENSER,Blocks.DISPENSER.defaultBlockState());
+        ((Container)l.getBlockEntity(DISPENSER)).setItem(0,new ItemStack(Items.QUARTZ,7));
+        boolean ok=Ship.command(player,75,"12,1,0",false).contains("AE");
+        l.setBlockAndUpdate(RELAY.above(),Blocks.REDSTONE_BLOCK.defaultBlockState());
+        boolean veto=Ship.command(player,75,"",true).contains("红石") && l.getBlockEntity(RELAY)==be;
+        l.removeBlock(RELAY.above(),false);
+        FlyTech.LOGGER.info("[ship-api] unknown={} partial={} preview={} vetoOnConfirm={}",unknown,partial,ok,veto);
+        return unknown && partial && ok && veto;
+    }
+    static boolean intact(ServerLevel l) {
+        var pos=RELAY.offset(JUMP);
+        var be=l.getBlockEntity(pos);
+        if (be==null || !(l.getBlockEntity(DISPENSER.offset(JUMP)) instanceof Container inv)) return false;
+        var n=be.saveWithFullMetadata(l.registryAccess());
+        return n.getLong("anchor")==pos.below().asLong() && n.getInt("counter")==23
+                && inv.getItem(0).is(Items.QUARTZ) && inv.getItem(0).getCount()==7 && l.isEmptyBlock(RELAY);
+    }
+    static boolean adapterRollback(ServerLevel l) {
+        var player=FakePlayerFactory.getMinecraft(l);
+        var at=P.east(7).above().offset(JUMP);
+        boolean landed=intact(l);
+        l.setBlockAndUpdate(at,Blocks.DROPPER.defaultBlockState());
+        var pre=Ship.command(player,75,"1,0,0",false);
+        var result=Ship.command(player,75,"",true);
+        var machine=l.getBlockEntity(at);
+        boolean restored=result.contains("已还原") && intact(l) && machine!=null
+                && machine.getPersistentData().getBoolean("qaRollback") && l.isEmptyBlock(at.east());
+        FlyTech.LOGGER.info("[ship-api] landed={} overlappingRollback={} preview={} result={}",landed,restored,pre,result);
+        return landed && restored;
+    }
     static boolean move(ServerLevel l) {
         var user=FakePlayerFactory.getMinecraft(l);
         var pos=P.east(2).south(2);

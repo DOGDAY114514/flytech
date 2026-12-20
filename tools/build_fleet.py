@@ -46,7 +46,9 @@ for k,(cn,en,parent,core,light,*_) in data.items():
  state={'variants':{'':{'model':'flytech:block/'+k}}}
  write(a/'blockstates'/(k+'.json'),state)
  recipe=load(d/'recipe/builder.json')
- recipe.update(pattern=['IFI','ACA','IRI'],key={i:{'item':s} for i,s in zip('IFACR',['minecraft:iron_ingot','flytech:flight_frame','minecraft:amethyst_shard','minecraft:'+core,'flytech:'+parent])})
+ lens='minecraft:amethyst_shard' if k in ('hangar','recycler') else 'flytech:starglass_crystal'
+ if k=='mothership': lens='flytech:starglass_block'
+ recipe.update(pattern=['IFI','ACA','IRI'],key={i:{'item':s} for i,s in zip('IFACR',['minecraft:iron_ingot','flytech:flight_frame',lens,'minecraft:'+core,'flytech:'+parent])})
  recipe['result']['id']='flytech:'+k
  write(d/'recipe'/(k+'.json'),recipe)
  adv=load(d/'advancement/builder.json')

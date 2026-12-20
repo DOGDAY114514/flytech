@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "SCS",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "flytech:flight_frame"
+    },
+    "S": {
+      "item": "flytech:quantum_starglass"
+    },
+    "C": {
+      "item": "ae2:crafting_unit"
+    },
+    "R": {
+      "item": "ae2:fluix_crystal"
+    }
+  },
+  "result": {
+    "id": "flytech:quantum_matrix",
+    "count": 1
+  }
+}

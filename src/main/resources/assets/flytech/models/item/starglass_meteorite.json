@@ -1,0 +1,4 @@
+{
+  "parent": "flytech:block/starglass_meteorite",
+  "render_type": "minecraft:translucent"
+}

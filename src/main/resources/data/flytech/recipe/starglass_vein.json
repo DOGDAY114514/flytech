@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "flytech:starglass_meteorite"
+    },
+    {
+      "item": "flytech:starglass_meteorite"
+    },
+    {
+      "item": "flytech:starglass_crystal"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    }
+  ],
+  "result": {
+    "id": "flytech:starglass_vein",
+    "count": 2
+  }
+}

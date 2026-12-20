@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "ship_example"
+version = "1.0.0"
+displayName = "FlyTech Ship API Example"
+
+[[dependencies.ship_example]]
+modId = "flytech"
+type = "required"
+versionRange = "[1.2.0,)"
+ordering = "AFTER"
+side = "BOTH"

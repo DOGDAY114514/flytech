@@ -13,6 +13,7 @@ export function buildBlocks(Sprite, json) {
           lemon=[0x615020,0xbd8b26,0xffdc53,0xfff6ad],
           ice=[0x415176,0x8497be,0xd8e6ff,0xffffff];
     const drones={
+        flying_storage_bus:["bus",[0x104049,0x037f89,0x26e8d4,0xd6fffb]],
         me_flyer:["violet",purple],power_flyer:["gold",amber],logistics:["logistics",blue],
         builder:["builder",mint],harvester:["harvester",lemon],quantum:["quantum",rose],
         spatial:["spatial",ice],weather:["weather",sky]
@@ -194,6 +195,7 @@ export function buildBlocks(Sprite, json) {
 
     // Aircraft are built on an 8 px core. The same markings remain legible at inventory scale.
     const emblems={
+        flying_storage_bus:["+..+",".##.",".##.","+..+"],
         me_flyer:[".##.","#++#","#++#",".##."],
         power_flyer:["..##",".##.","###+",".##."],
         logistics:["####","#..#","####","++++"],
@@ -226,6 +228,7 @@ export function buildBlocks(Sprite, json) {
         if(name==="power_flyer") {
             face.rect(0,1,7,1,p[2]);face.rect(0,3,7,3,ink);face.rect(0,4,7,4,p[2]);
         }
+        if(name==="flying_storage_bus"){face.rect(1,2,6,2,ink);face.rect(3,2,4,3,p[3]);}
         if(name==="spatial")face.rect(2,2,5,3,p[0]);
         if(name==="weather")face.rect(1,3,6,3,p[1]);
         paint(name+"_body",face);
@@ -349,7 +352,7 @@ export function buildBlocks(Sprite, json) {
             box([5,2,5],[11,3,11],"titanium");
             box([6,1,6],[10,2,10],led,13);
         }
-        if(name==="spatial" || name==="quantum"){
+        if(name==="flying_storage_bus" || name==="spatial" || name==="quantum"){
             for(const x of [3.75,11])for(const z of [3.75,11])
                 box([x,5,z],[x+1.25,11,z+1.25],"titanium");
         }

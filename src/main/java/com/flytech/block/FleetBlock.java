@@ -24,7 +24,7 @@ public class FleetBlock extends BaseEntityBlock {
     public FleetBlock(String id) {
         super(Properties.of().sound(SoundType.METAL).strength(3, 6).noOcclusion().lightLevel(s -> 7));
         this.id = id;
-        drone = List.of("logistics","builder","harvester","spatial","quantum","weather","fabricator","stock_keeper").contains(id);
+        drone = id.startsWith("area_") || List.of("flying_storage_bus","logistics","builder","harvester","spatial","quantum","weather","fabricator","stock_keeper").contains(id);
     }
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return MapCodec.unit(this); }
     @Override protected RenderShape getRenderShape(BlockState s) { return drone ? RenderShape.INVISIBLE : RenderShape.MODEL; }
@@ -43,8 +43,8 @@ public class FleetBlock extends BaseEntityBlock {
     public static List<ItemStack> keep(List<ItemStack> drops, LootParams.Builder params) {
         if (!drops.isEmpty() && params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof OwnedMachine m) {
             var data = m.saveWithFullMetadata(params.getLevel().registryAccess());
-            data.getAllKeys().removeIf(k -> !List.of("id","chips","vault","escrow").contains(k));
-            if (!m.slots().isEmpty() || data.contains("vault") || data.contains("escrow"))
+            data.getAllKeys().removeIf(k -> !List.of("id","chips","vault","escrow","upgrades","power","materials").contains(k));
+            if (!m.slots().isEmpty() || data.contains("upgrades") || data.contains("power") || data.contains("materials") || data.contains("vault") || data.contains("escrow"))
                 drops.getFirst().set(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA,
                         net.minecraft.world.item.component.CustomData.of(data));
         }

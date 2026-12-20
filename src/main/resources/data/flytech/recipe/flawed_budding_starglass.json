@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "flytech:chipped_budding_starglass"
+    },
+    {
+      "item": "flytech:starglass_crystal"
+    },
+    {
+      "item": "flytech:starglass_crystal"
+    },
+    {
+      "item": "ae2:charged_certus_quartz_crystal"
+    }
+  ],
+  "result": {
+    "id": "flytech:flawed_budding_starglass",
+    "count": 1
+  }
+}

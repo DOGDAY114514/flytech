@@ -21,21 +21,24 @@ public final class Console {
         long last=-1;
         int commands;
         OwnedMachine local;
+        boolean backpack;
         String message="";
     }
     private static final Map<UUID,Session> sessions=new HashMap<>();
     private static final Set<UUID> indoor=new HashSet<>();
-    public static void clear(ServerPlayer p) { sessions.remove(p.getUUID()); indoor.remove(p.getUUID()); }
+    public static void clear(ServerPlayer p) { Bridge.clear(p); sessions.remove(p.getUUID()); indoor.remove(p.getUUID()); }
     public static void rain(ServerPlayer p,boolean dry) {
         if (dry ? indoor.add(p.getUUID()) : indoor.remove(p.getUUID())) {
             var n=new CompoundTag(); n.putBoolean("rain",dry);
             PacketDistributor.sendToPlayer(p,new FleetPacket(n));
         }
     }
-    public static void open(ServerPlayer p,OwnedMachine machine) {
+    static void backpack(ServerPlayer p,FleetMachine m){open(p,m,true);}
+    public static void open(ServerPlayer p,OwnedMachine machine) {open(p,machine,false);}
+    private static void open(ServerPlayer p,OwnedMachine machine,boolean backpack) {
         if (p.isSpectator() || machine!=null && !machine.mayOperate(p)) return;
         Session s=new Session();
-        s.local=machine;
+        s.local=machine;s.backpack=backpack;
         s.id=machine==null ? p.getPersistentData().getInt("flytechSelected") : machine.fleet();
         if (!FleetData.allowed(p.serverLevel(),s.id,p)) s.id=0;
         if (machine!=null) {
@@ -61,12 +64,14 @@ public final class Console {
         return views.get(s.index);
     }
     public static void act(ServerPlayer p,String input) {
+        if (input.startsWith("air ")) { Bridge.command(p,input.substring(4)); return; }
         Session s=sessions.get(p.getUUID());
         if (s==null) return;
         var m=s.local;
         if (p.isSpectator() || !FleetData.allowed(p.serverLevel(),s.id,p)
-                || (m==null ? !remote(p) : m.getLevel()!=p.level() || m.isRemoved() ||
-                !m.mayOperate(p) || m.fleet()!=s.id || !p.blockPosition().closerThan(m.getBlockPos(),10))) {
+                || (m==null ? !remote(p) : !s.backpack && m.getLevel()!=p.level() || m.isRemoved() ||
+                !m.mayOperate(p) || m.fleet()!=s.id || (s.backpack ? !p.isHolding(FlyTech.INDUSTRY.get("void_pack").get())||Equipment.network(p)!=m :
+                !p.blockPosition().closerThan(m.getBlockPos(),10)))) {
             sessions.remove(p.getUUID()); return;
         }
         long now=p.level().getGameTime();
@@ -84,6 +89,7 @@ public final class Console {
         String key=parts[0], arg=parts.length>1 ? parts[1].trim() : "";
         var l=p.serverLevel(); var m=s.local;
         var g=FleetData.profile(l,s.id);
+        if(s.backpack&&!Set.of("put","take").contains(key))return "背包仅允许存取";
         if (key.equals("id") && remote(p)) {
             int id=Integer.parseInt(arg);
             if (!FleetData.select(l,id,p)) return "编号已占用或超出 0–9999";
@@ -127,6 +133,14 @@ public final class Console {
         if (key.equals("eject")) { m.eject(); return "芯片已弹出"; }
         if (m instanceof FleetMachine fm) {
             fm.setChanged();
+            if(fm.plant!=null){
+                String response=IndustryPanel.action(p,fm,key,arg);
+                if(response!=null)return response;
+            }
+            if (key.equals("bridge") && fm.kind.equals("mothership")) {
+                Bridge.openCore(p,fm);
+                return "舰桥";
+            }
             if (key.equals("mark") && fm.kind.equals("mothership") && s.id>0 && FleetData.owner(g,p))
                 return Ship.mark(p,fm);
             if (fm.kind.equals("recycler")) {
@@ -150,7 +164,7 @@ public final class Console {
                 o.putLong("target",sel.a().asLong()); o.putBoolean("work",false);
                 return "已绑定 "+sel.a().toShortString();
             }
-            if (List.of("builder","hangar","projector").contains(fm.kind)) {
+            if (List.of("builder","hangar","projector","area_builder").contains(fm.kind)) {
                 if (key.equals("capture")) return Automation.capture(p,fm);
                 if (key.equals("saveplan") && !o.getList("plan",10).isEmpty()) {
                     blueprints(p).put("flytechBlueprint",o.getList("plan",10).copy());
@@ -177,11 +191,11 @@ public final class Console {
                 }
                 return "未找到已连接的空间端点";
             }
-            if (fm.kind.equals("graphite_terminal") && fm.isOnline() && (key.equals("take") || key.equals("put"))) {
+            if ((s.backpack||fm.kind.equals("graphite_terminal")) && fm.isOnline() && (key.equals("take") || key.equals("put"))) {
                 var inv=fm.gridNode().getGrid().getStorageService().getInventory();
                 var source=IActionSource.ofPlayer(p);
                 if (key.equals("put")) {
-                    ItemStack hand=p.getMainHandItem();
+                    ItemStack hand=s.backpack&&p.getMainHandItem().is(FlyTech.INDUSTRY.get("void_pack").get())?p.getOffhandItem():p.getMainHandItem();
                     if (hand.isEmpty() || hand.is(FlyTech.REMOTE.get())) return "请手持要存入的物品";
                     int n=(int)inv.insert(AEItemKey.of(hand),hand.getCount(),Actionable.MODULATE,source);
                     hand.shrink(n); return "已存入 "+n;
@@ -197,6 +211,10 @@ public final class Console {
             }
         }
         m.setChanged();
+        if(m instanceof FleetMachine a && a.kind.equals("area_demolisher") && key.equals("work")){
+            if(!o.getBoolean("work")&&!arg.equals("CLEAR"))return "输入 CLEAR 确认";
+            a.scan=0;
+        }
         switch (key) {
             case "bottom" -> {
                 if (m.getBlockPos().getY()<=l.getMinBuildHeight()) return "已在世界底部";
@@ -224,7 +242,7 @@ public final class Console {
     private static void send(ServerPlayer p,Session s,boolean open) {
         var l=p.serverLevel();
         var n=FleetData.profile(l,s.id).copy();
-        n.remove("owner"); n.remove("allow"); n.remove("pilots");
+        n.remove("routing"); n.remove("owner"); n.remove("allow"); n.remove("pilots");
         n.putBoolean("open",open); n.putInt("id",s.id); n.putBoolean("remote",remote(p));
         n.putString("msg",s.message);
         var names=new ArrayList<String>();
@@ -258,7 +276,10 @@ public final class Console {
                 t.putBoolean("linked",true);
             if (d instanceof FleetMachine fm) t.putString("report",fm.report);
             if (!d.enabled()) t.putString("report","暂停或红石");
-            else if (d instanceof AeFlyerBlockEntity ae) {
+            else if (d instanceof FleetMachine fm && fm.bus!=null) {
+                t.putBoolean("ok",fm.active);
+                t.putBoolean("linked",fm.active);
+            } else if (d instanceof AeFlyerBlockEntity ae) {
                 var node=ae.gridNode();
                 var reason=node==null || node.getConnections().isEmpty() ? "未连接" :
                         !node.isPowered() ? "缺电" : !node.hasGridBooted() ? "启动中" :
@@ -274,13 +295,16 @@ public final class Console {
             var m=s.local;
             n.putString("kind",BuiltInRegistries.BLOCK.getKey(m.getBlockState().getBlock()).getPath());
             n.putString("slots",m.slots());
+            n.putString("cards",m.cards.summary());
             var options=new CompoundTag();
-            for (String key:m.options.getAllKeys()) if (!key.equals("plan")) options.put(key,m.options.get(key).copy());
+            for (String key:m.options.getAllKeys()) if (!key.equals("plan") && !key.equals("matrixCPU")) options.put(key,m.options.get(key).copy());
             options.putInt("size",m.options.getList("plan",10).size());
             n.put("options",options);
             if (m instanceof FleetMachine f) {
                 n.putString("report",f.report);
-                if (f.kind.equals("graphite_terminal") && f.isOnline()) {
+                if(f.plant!=null)IndustryPanel.snapshot(f.plant,n);
+                if(s.backpack)n.putString("kind","graphite_terminal");
+                if ((s.backpack||f.kind.equals("graphite_terminal")) && f.isOnline()) {
                     var keys=f.gridNode().getGrid().getStorageService().getCachedInventory();
                     var items=new ArrayList<String>();
                     for (var k:keys) {

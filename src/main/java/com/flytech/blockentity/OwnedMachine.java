@@ -19,10 +19,12 @@ public abstract class OwnedMachine extends BlockEntity {
     public CompoundTag options = new CompoundTag();
     private final java.util.Set<String> chips = new java.util.LinkedHashSet<>();
 
+    public final com.flytech.logic.Cards cards=new com.flytech.logic.Cards();
+    public int rate() { return Math.min(32,(chip("speed")?4:1)*cards.speed()); }
     public int fleet() { return fleet; }
     public UUID owner() { return owner; }
     public void bind(int id) { fleet = id; setChanged(); }
-    public boolean chip(String id) { return chips.contains(id); }
+    public boolean chip(String id) { return chips.contains(id) || cards.grants(id); }
     public String slots() { return String.join(",", chips); }
     public boolean install(String id) {
         if (!com.flytech.FlyTech.CHIPS.containsKey(id) || chips.size() >= 6 || (id.equals("silk") && chip("fortune")) ||
@@ -34,6 +36,7 @@ public abstract class OwnedMachine extends BlockEntity {
         if (level != null && !level.isClientSide) for (String key : chips)
             net.minecraft.world.level.block.Block.popResource(level, worldPosition,
                     new net.minecraft.world.item.ItemStack(com.flytech.FlyTech.CHIPS.get(key).get()));
+        cards.eject(this);
         chips.clear();
         setChanged();
     }
@@ -74,6 +77,7 @@ public abstract class OwnedMachine extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        cards.save(tag,registries);
         tag.putInt("fleet", fleet);
         tag.put("options", options.copy());
         tag.putString("chips", slots());
@@ -83,6 +87,7 @@ public abstract class OwnedMachine extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        cards.load(tag,registries);
         fleet = tag.getInt("fleet");
         options = tag.getCompound("options").copy();
         chips.clear();

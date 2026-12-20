@@ -19,6 +19,12 @@ public final class FlyTechClient {
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(UsageTooltip.GUIDE);
+        event.register(FlightInput.PANEL);
+        event.register(FlightInput.EXIT);
+        event.register(FlightInput.SORTIE);
+        event.register(FlightInput.FASTER);
+        event.register(FlightInput.SLOWER);
+        event.register(FlightInput.COAST);
     }
 
     @SubscribeEvent
@@ -30,7 +36,10 @@ public final class FlyTechClient {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(com.flytech.block.StarGlass.LENS.get(),ctx -> new IndustryEffects.StarLens());
         event.registerBlockEntityRenderer(FlyTech.FLY_CONTROLLER_BE.get(),ctx -> FlightEffects::controller);
+        event.registerEntityRenderer(FlyTech.INTERCEPTOR.get(),FlagshipRenderer.Aircraft::new);
+        event.registerEntityRenderer(FlyTech.FLAGSHIP.get(),FlagshipRenderer::new);
         event.registerEntityRenderer(FlyTech.SCOUT.get(), ScoutRenderer::new);
         event.registerBlockEntityRenderer(FlyTech.MODULE_BE.get(),
                 ctx -> new HoverFlyerRenderer<>(ctx, 0x96ECFF, false));

@@ -22,13 +22,18 @@ public class InfiniteStorage implements MEStorage {
     private final Object2LongOpenHashMap<AEKey> contents = new Object2LongOpenHashMap<>();
     private final Consumer<InfiniteStorage> onChanged;
     private final Component description;
-    private final boolean fluids;
+    private final boolean fluids, allKeys;
 
     public InfiniteStorage(Component description, Consumer<InfiniteStorage> onChanged) {
         this(description,onChanged,false);
     }
 
     public InfiniteStorage(Component description, Consumer<InfiniteStorage> onChanged,boolean fluids) {
+        this(description,onChanged,fluids,false);
+    }
+
+    public InfiniteStorage(Component description, Consumer<InfiniteStorage> onChanged,boolean fluids,boolean allKeys) {
+        this.allKeys=allKeys;
         this.fluids=fluids;
         this.description = description;
         this.onChanged = onChanged;
@@ -54,7 +59,7 @@ public class InfiniteStorage implements MEStorage {
 
     @Override
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
-        if (!(what instanceof appeng.api.stacks.AEItemKey || fluids && what instanceof appeng.api.stacks.AEFluidKey) || amount <= 0) {
+        if (what==null || !(allKeys || what instanceof appeng.api.stacks.AEItemKey || fluids && what instanceof appeng.api.stacks.AEFluidKey) || amount <= 0) {
             return 0;
         }
         long cur = contents.getLong(what);

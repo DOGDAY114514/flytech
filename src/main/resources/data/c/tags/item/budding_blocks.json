@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "flytech:damaged_budding_starglass",
+    "flytech:chipped_budding_starglass",
+    "flytech:flawed_budding_starglass",
+    "flytech:flawless_budding_starglass"
+  ]
+}

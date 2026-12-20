@@ -71,6 +71,7 @@ final class FlightEffects {
         if (!m.active) return;
         p.pushPose();
         p.translate(.5,1.12,.5);
+        if (m.plant!=null)field(m,t,p,b,blocks);
         if (m.kind.equals("portal")) {
             var lines=b.getBuffer(RenderType.lines());
             for (int j=0;j<3;j++) {
@@ -98,6 +99,64 @@ final class FlightEffects {
             }
         }
         p.popPose();
+    }
+    private static void field(FleetMachine m,float t,PoseStack p,MultiBufferSource b,BlockRenderDispatcher blocks){
+        int radius=com.flytech.logic.Structure.radius(m.kind);
+        boolean sun=m.kind.equals("artificial_sun")||m.kind.equals("dyson_sphere");
+        int c=sun?0xffb845:m.kind.equals("void_rift")?0xe180ff:0x74edff;
+        var lines=b.getBuffer(RenderType.lines());
+        p.pushPose();
+        float size=radius>0?radius:.56f;
+        if(radius>0){
+            for(int i=0;i<4;i++){
+                p.mulPose(Axis.YP.rotationDegrees(90));
+                Projection.beam(p,lines,-2,-.62f,-2,4,0,0,c,206);
+                Projection.beam(p,lines,-2,-.62f,-2,0,2,0,c,206);
+                Projection.beam(p,lines,-2,1.38f,-2,4,0,0,c,206);
+                Projection.beam(p,lines,-2,1.38f,-2,2,size,2,c,118);
+            }
+        }
+        if(m.kind.equals("space_elevator")){
+            for(int j=0;j<6;j++){
+                p.mulPose(Axis.YP.rotationDegrees(60));
+                Projection.beam(p,lines,9,0,0,0,255,0,c,188);
+                Projection.beam(p,lines,9,(t*.43f)%248,0,0,7,0,0xffffff,255);
+            }
+            for(int j=0;j<=16;j++)ring(p,lines,j*15.9f,10,0,t,c,155);
+        }
+        p.translate(0,size+.24,0);
+        p.mulPose(Axis.YP.rotation(t*.009f));
+        for(int j=0;j<(radius>0?7:2);j++){
+            p.pushPose();p.mulPose(Axis.YP.rotationDegrees(j*50));
+            p.mulPose(Axis.XP.rotationDegrees(21+j*24));
+            ring(p,lines,0,size*(1-j*.034f),j,t,c,174);
+            p.popPose();
+        }
+        if(sun){
+            for(int j=-8;j<=8;j++){
+                float y=j/9f;
+                ring(p,lines,y*size*.64f,size*.64f*(float)Math.sqrt(1-y*y),j,t,j%2==0?0xff6a24:0xffed9e,230);
+            }
+            for(int i=0;i<48;i++){
+                p.mulPose(Axis.YP.rotationDegrees(7.5f));
+                Projection.beam(p,lines,size*.64f,0,0,size*(.14f+.08f*(float)Math.sin(i*5+t*.1)),0,0,0xff962b,175);
+            }
+        }
+        p.mulPose(Axis.XP.rotationDegrees(35));p.mulPose(Axis.YP.rotation(t*.032f));
+        float s=size*(sun?.67f:.46f);
+        p.scale(s,s,s);p.translate(-.5,-.5,-.5);
+        blocks.renderSingleBlock((sun?net.minecraft.world.level.block.Blocks.SHROOMLIGHT:com.flytech.block.StarGlass.GLASS.get()).defaultBlockState(),p,b,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+        p.popPose();
+    }
+    private static void ring(PoseStack p,com.mojang.blaze3d.vertex.VertexConsumer lines,float y,float r,int j,float t,int c,int alpha){
+        int steps=r>2?80:24;
+        for(int i=0;i<steps;i++){
+            double a=i*2*Math.PI/steps,d=a+2*Math.PI/steps;
+            boolean flash=Math.floorMod(i+j*7-(int)(t*.45),steps)<4;
+            Projection.beam(p,lines,r*(float)Math.cos(a),y,r*(float)Math.sin(a),
+                    r*(float)(Math.cos(d)-Math.cos(a)),0,r*(float)(Math.sin(d)-Math.sin(a)),
+                    flash?0xffffff:c,flash?255:alpha);
+        }
     }
     static void arms(FleetMachine m,float t,PoseStack p,MultiBufferSource b,BlockRenderDispatcher blocks,int light) {
         if (!(m.kind.equals("builder") || m.kind.equals("logistics") || m.kind.equals("harvester") || m.kind.equals("fabricator"))) return;

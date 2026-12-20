@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "FCF",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "flytech:starglass_crystal"
+    },
+    "F": {
+      "item": "flytech:me_flyer"
+    },
+    "C": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "result": {
+    "id": "flytech:area_import",
+    "count": 4
+  }
+}

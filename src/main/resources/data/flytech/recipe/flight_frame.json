@@ -2,16 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "III",
-    "IQI",
-    "III"
+    " I ",
+    "ICI",
+    " I "
   ],
   "key": {
     "I": {
       "item": "minecraft:iron_ingot"
     },
-    "Q": {
-      "item": "minecraft:quartz"
+    "C": {
+      "item": "minecraft:copper_ingot"
     }
   },
   "result": {

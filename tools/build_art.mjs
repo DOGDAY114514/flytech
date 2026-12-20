@@ -1,15 +1,10 @@
 // FlyTech graphite series. Run with node tools/build_art.mjs (Node >= 22).
 // Pixel coordinates here are inclusive. The resource builder has no external dependencies.
 import {writeFileSync} from "node:fs";
-import {deflateSync, crc32} from "node:zlib";
+import {Sprite} from "./sprite.mjs";
 import {fileURLToPath} from "node:url";
 const base=fileURLToPath(new URL("../src/main/resources/assets/flytech/",import.meta.url));
 const json=(file,data)=>writeFileSync(base+file,JSON.stringify(data,null,2)+"\n");
-const word=n=>{ const buf=Buffer.alloc(4);buf.writeUInt32BE(n);return buf; };
-function chunk(id,data) {
-    const body=Buffer.concat([Buffer.from(id),data]);
-    return Buffer.concat([word(data.length),body,word(crc32(body))]);
-}
 const ink=0x070910, coal=0x10121c, basecoat=0x1b1e29, gun=0x2a2f3e, rim=0x484e62, edge=0x707891, steel=0xa2aec6;
 const violet=[0x3a2368,0x7846ca,0xbc86ff,0xfaeaff],
       cyan=[0x103c57,0x127ca7,0x46e5ff,0xd4ffff],
@@ -17,43 +12,21 @@ const violet=[0x3a2368,0x7846ca,0xbc86ff,0xfaeaff],
       red=[0x541929,0xbd3844,0xff5b5c,0xffe0c9],
       dim=[0x201c32,0x383052,0x685781,0xa799c1],
       mint=[0x0c413a,0x19986e,0x49f3ad,0xc3ffdc];
-class Sprite {
-    constructor(width=32,height=width) {
-        this.w=width; this.h=height;
-        this.data=Buffer.alloc(height*(4*width+1));
+// Tiling flight deck steel. The neutral patch is reserved for painted lines.
+{
+    const sheet=new Sprite(128);
+    let seed=4838;
+    for(let y=0;y<128;y++) for(let x=0;x<128;x++) {
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const dx=x%64,dy=(y+(x>63?32:0))%64;
+        let grey=234+(seed>>>28)-((x>>6)^(y>>6))*4;
+        if(dx===0||dy===0)grey=200;
+        else if(dx===1||dy===1)grey=252;
+        if((dx===4||dx===60)&&(dy%16===4))grey=173;
+        sheet.dot(x,y,grey*0x10101);
     }
-    dot(x,y,c,a=255) {
-        if (x<0||y<0||x>=this.w||y>=this.h) return;
-        const i=y*(this.w*4+1)+1+x*4;
-        this.data[i]=c>>16; this.data[i+1]=c>>8; this.data[i+2]=c; this.data[i+3]=a;
-    }
-    rect(x,y,r,b,c,a=255) {
-        for(let i=x;i<=r;i++) for(let j=y;j<=b;j++) this.dot(i,j,c,a);
-    }
-    line(c,...pts) {
-        for(let i=2;i<pts.length;i+=2) {
-            let x=pts[i-2],y=pts[i-1],dx=pts[i]-x,dy=pts[i+1]-y;
-            let n=Math.max(1,Math.abs(dx),Math.abs(dy));
-            for(let j=0;j<=n;j++) this.dot(x+Math.round(dx*j/n),y+Math.round(dy*j/n),c);
-        }
-    }
-    bevel(l,t,r,b,color=gun,hi=rim,low=coal) {
-        this.rect(l,t,r,b,color);
-        this.line(hi,l,b,l,t,r,t);
-        this.line(low,l,b,r,b,r,t+1);
-    }
-    chamfer(l,t,r,b,k,c) {
-        for(let y=t;y<=b;y++) {
-            let inset=Math.max(0,k-Math.min(y-t,b-y));
-            this.rect(l+inset,y,r-inset,y,c);
-        }
-    }
-    save(path) {
-        writeFileSync(base+"textures/"+path+".png",Buffer.concat([
-            Buffer.from([137,80,78,71,13,10,26,10]),
-            chunk("IHDR",Buffer.concat([word(this.w),word(this.h),Buffer.from([8,6,0,0,0])])),
-            chunk("IDAT",deflateSync(this.data)),chunk("IEND",Buffer.alloc(0))]));
-    }
+    sheet.rect(6,6,10,10,0xffffff);
+    sheet.save("entity/carrier");
 }
 function rotate(s,fn,span=32) {
     for(let i=0;i<4;i++) {

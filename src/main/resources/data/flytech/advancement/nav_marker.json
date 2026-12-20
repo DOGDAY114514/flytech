@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "flytech:nav_marker"
+    },
+    "title": {
+      "translate": "item.flytech.nav_marker"
+    },
+    "description": {
+      "translate": "guide.flytech.nav_marker.use"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "flytech:nav_marker"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "flytech:flight_frame",
+  "rewards": {
+    "recipes": [
+      "flytech:nav_marker"
+    ]
+  }
+}

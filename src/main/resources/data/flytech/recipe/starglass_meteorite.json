@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "minecraft:deepslate"
+    },
+    {
+      "item": "flytech:starglass_crystal"
+    }
+  ],
+  "result": {
+    "id": "flytech:starglass_meteorite",
+    "count": 4
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "flytech:starglass_block"
+    }
+  ],
+  "result": {
+    "id": "flytech:starglass_crystal",
+    "count": 4
+  }
+}

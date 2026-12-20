@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "SCS",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "flytech:flight_frame"
+    },
+    "S": {
+      "item": "flytech:superconducting_starglass"
+    },
+    "C": {
+      "item": "minecraft:lava_bucket"
+    },
+    "R": {
+      "item": "ae2:fluix_crystal"
+    }
+  },
+  "result": {
+    "id": "flytech:fusion_reactor",
+    "count": 1
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "parent": "flytech:block/starglass_vein",
+  "render_type": "minecraft:translucent"
+}

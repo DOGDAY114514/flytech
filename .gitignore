@@ -10,7 +10,13 @@ release/
 art_src/
 
 # Developer tools that depend on this machine's test installations
-tools/qa/
+tools/qa/*
+!tools/qa/SkyCheck.java
+!tools/qa/JetCheck.java
+!tools/qa/IndustryCheck.java
+!tools/qa/StarGlassCheck.java
+!tools/qa/BusCheck.java
+!tools/qa/EmpireCheck.java
 tools/make_*.py
 
 # Internal working notes; the public guide and screenshots are tracked below
@@ -18,3 +24,4 @@ docs/*
 !docs/GUIDE.md
 !docs/images/
 !docs/images/**
+!docs/SHIP_API.md

@@ -2,23 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "IFI",
+    "RFR",
     "FCF",
-    "IFI"
+    "RFR"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
     "F": {
       "item": "flytech:flight_frame"
     },
+    "R": {
+      "item": "minecraft:redstone"
+    },
     "C": {
-      "item": "flytech:fly_controller"
+      "item": "minecraft:copper_ingot"
     }
   },
   "result": {
     "id": "flytech:me_flyer",
-    "count": 1
+    "count": 4
   }
 }

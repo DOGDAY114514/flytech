@@ -22,7 +22,9 @@ final class GuideDiagram {
     GuideDiagram(String id, int capacity) {
         this.capacity = capacity;
         this.id = id;
-        scenes = switch (id) {
+        scenes = com.flytech.logic.Plant.supports(id)?flow(id,"ae2:energy_cell","graphite_terminal"):
+            com.flytech.FlyTech.INDUSTRY.containsKey(id)?flow("crystal_refinery",id,"graphite_terminal"):
+            id.contains("starglass")?flow("starglass_heart","flawless_budding_starglass","starglass_crystal"):switch (id) {
             case "fly_controller" -> flow("fly_controller", "tower", "grid");
             case "me_flyer" -> flow("tower", "binding", "base");
             case "status_controller" -> flow("binding", "upgrade", "lift");
@@ -30,10 +32,12 @@ final class GuideDiagram {
             case "chunk_destroyer" -> flow("grid", "preview", "drops");
             case "portal" -> flow("binding","band","portal");
             case "mothership" -> flow("tower","select","lift");
+            case "nav_marker" -> flow("mothership","nav_marker","lift");
             case "hangar","wireless_interface" -> flow("minecraft:barrel","binding","stock");
             case "fabricator","stock_keeper" -> flow("grid","recipe","stock");
             case "recycler" -> flow("minecraft:iron_ingot","stock","minecraft:iron_block");
             case "projector" -> flow("select","import","copy");
+            case "flying_storage_bus" -> flow("flying_storage_bus","minecraft:barrel","graphite_terminal");
             case "logistics" -> flow("minecraft:chest", "intake", "stock");
             case "builder" -> flow("select", "import", "copy");
             case "harvester" -> flow("crops", "harvest", "yield");
@@ -260,7 +264,7 @@ final class GuideDiagram {
             case "recipe" -> {
                 for (int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) {
                     g.renderOutline(x*18-9,y*18-9,18,18,LINE);
-                    item(g,x==0 && y==0?"minecraft:quartz":"minecraft:iron_ingot",x*18,y*18,15);
+                    if (x==0 || y==0) item(g,x==0 && y==0?"minecraft:copper_ingot":"minecraft:iron_ingot",x*18,y*18,15);
                 }
             }
             case "frames" -> {

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "SCS",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "flytech:flight_frame"
+    },
+    "S": {
+      "item": "flytech:starglass_crystal"
+    },
+    "C": {
+      "item": "minecraft:amethyst_cluster"
+    },
+    "R": {
+      "item": "ae2:fluix_crystal"
+    }
+  },
+  "result": {
+    "id": "flytech:crystal_garden",
+    "count": 1
+  }
+}

@@ -19,10 +19,17 @@ final class GuideScene extends GuideStage {
     }
 
     @Override protected void compose(){
+        if(com.flytech.logic.Plant.supports(id)){industrial();return;}
+        if(com.flytech.FlyTech.INDUSTRY.containsKey(id)){
+            place("crystal_refinery",-1,0,0,0);place("graphite_terminal",1,0,0,1);
+            item(id,-1+at(1,.95f)*2,1.7f+.2f*Mth.sin(t*5),0,25);return;
+        }
+        if(id.contains("starglass")) { starfall(); return; }
         switch(id){
             case "builder" -> build();
             case "hangar","wireless_interface" -> courier();
             case "mothership" -> ship();
+            case "nav_marker" -> launch();
             case "portal" -> gates();
             case "projector" -> projection();
             case "recycler","stock_keeper","fabricator" -> orders();
@@ -31,6 +38,7 @@ final class GuideScene extends GuideStage {
             case "power_flyer" -> power();
             case "chunk_destroyer" -> excavate();
             case "harvester" -> farm();
+            case "flying_storage_bus" -> storageBus();
             case "logistics" -> logistics();
             case "spatial","quantum" -> pair();
             case "weather" -> weather();
@@ -38,6 +46,54 @@ final class GuideScene extends GuideStage {
             case "flight_frame" -> craft();
             case "wireless","graphite_cable","graphite_terminal","graphite_storage" -> network();
             default -> { if(capacity>0) cards(); else chip(); }
+        }
+    }
+    private void industrial(){
+        if(id.startsWith("area_")){
+            int n=0;
+            for(int x:new int[]{-2,2})for(int z:new int[]{-1,1})drone(id,x,1,z,n++*.16f);
+            if(t>.76f)outline(0,1.5f,0,4,.03f,2,ICE);
+            for(int x=-1;x<=1;x++){
+                if(id.equals("area_farm")){
+                    place("minecraft:farmland",x,0,0,.43f+x*.1f);
+                    if(t>.8f)wheat(x,0,t>2.45f?0:(int)(7*at(.8f,1.3f)));
+                    if(t>2.4f)item("minecraft:wheat",x,1.75f,0,14);
+                }else place(id.equals("area_builder")?BRICK:"minecraft:barrel",x,0,0,.92f+.11f*x);
+            }
+            place("graphite_terminal",2,0,1,1.3f);place(ENERGY,3,0,1,1.6f);
+            if(t>2)tag("ME",2,2.2f,1,ICE);
+        }else{
+            place(id,0,0,0,0);
+            if(com.flytech.logic.Structure.radius(id)>0){
+                int n=0;for(int y:new int[]{0,2})for(int x:new int[]{-2,2})for(int z:new int[]{-2,2})
+                    place("starglass_block",x,y,z,.2f+.12f*n++);
+                if(t>1.2f)outline(0,.05f,0,4,2.5f,4,ICE);
+            }
+            place(CABLE,1,0,0,1);place(ENERGY,2,0,0,1.24f);
+            if(t>2)item("pure_starglass",0,1.8f+.2f*Mth.sin(8*t),0,22);
+        }
+    }
+    private void starfall(){
+        String matrix=id.contains("budding")?id:"flawless_budding_starglass";
+        if(t<1) {
+            for(int x=-3;x<=3;x++) for(int z=-2;z<=2;z++) {
+                int d=x*x+z*z;
+                if(d<=10) place(d<3?"starglass_block":"starglass_meteorite",x,d>6?0:-.8f,z,.035f*d);
+            }
+            place("starglass_heart",0,.2f,0,.42f);
+            place(matrix,-1,.2f,0,.5f);
+            place("starglass_cluster",-1,1.2f,0,.64f);
+            return;
+        }
+        place(matrix,-1,0,0,1);
+        place("ae2:growth_accelerator",-2,0,0,1.1f);
+        String[] stages={"small_starglass_bud","medium_starglass_bud","large_starglass_bud","starglass_cluster"};
+        if(t<2.28f)model(stages[Math.clamp((int)((t-1.2f)*4.5f),0,3)],-1,1,0,at(1.2f,.12f));
+        if(t>2 && t<2.4f)item("minecraft:iron_pickaxe",-.2f,2-at(2,.3f)*.57f,0,23);
+        if(t>=2.28f){
+            float f=at(2.28f,.48f);
+            item("starglass_crystal",-1+3*f,1.45f+Mth.sin(f*Mth.PI)*.57f,0,22);
+            place("starglass_block",2,0,0,2.65f);
         }
     }
     private void courier(){
@@ -52,6 +108,29 @@ final class GuideScene extends GuideStage {
             if(id.equals("hangar"))model("logistics",x,1.55f+.09f*Mth.sin(t*11),0,.69f);
             if(t>=2)item("minecraft:carrot",x+at(2.77f,.2f),1.33f,.12f,16);
             if(t>2.72f)outline(2,0,0,1.04f,1.04f,1.04f,GREEN);
+        }
+    }
+    private void launch(){
+        place("mothership",-1.4f,0,0,0);
+        place(ENERGY,-2.4f,0,0,.2f);
+        place(STORE,-.4f,0,0,.4f);
+        place(BRICK,2,0,0,.7f);
+        float x=-1.4f+3.4f*at(2.38f,.12f);
+        float y=1.18f+.87f*at(1.45f,.46f);
+        if(t<1.4f) for(int z=-6;z<=6;z++){
+            int w=com.flytech.logic.Airframe.beam(z*10)/7;
+            for(int col=-w;col<=w;col++)
+                if(t>.5f+(z+6)*.053f)
+                    model(col==0?"minecraft:sea_lantern":"minecraft:polished_blackstone",x+col*.17f,y,z*.17f,.17f);
+        }
+        if(t>=1.4f) carrier(x,y,2.1f+1.27f*at(1.4f,.48f));
+        if(t>1){
+            item("nav_marker",2,1.35f-.5f*at(1,.6f),0,18);
+            tag("A",2,1.58f,0,ICE);
+        }
+        if(t>2){
+            flow(-1.4f,2,2.04f,0,at(2,.42f),FLUIX);
+            outline(x,y+.38f,0,3.54f,.92f,1.54f,ICE);
         }
     }
     private void ship(){
@@ -231,6 +310,23 @@ final class GuideScene extends GuideStage {
         drone("harvester",-1,1.86f,0,1);
         if(t>=1.28f)outline(-1,.96f,0,3.02f,.08f,3.02f,GREEN);
     }
+    private void storageBus(){
+        int i=0;
+        for(int z:new int[]{-1,1})for(int x:new int[]{-2,2})
+            drone(id,x,1,z,.14f*i++);
+        if(t>.65f)outline(0,1.5f,0,4,.035f,2,t<2?AMBER:ICE);
+        place("minecraft:barrel",-1,0,0,1);
+        place("minecraft:barrel",0,0,0,1.19f);
+        place("minecraft:barrel",1,0,0,1.38f);
+        if(t>=1.55f)outline(0,.02f,0,3.1f,1.05f,1.1f,GREEN);
+        place("graphite_terminal",2,0,1,1.86f);
+        place(ENERGY,3,0,1,2);
+        if(t>2){
+            float k=.5f-.5f*Mth.cos((t-2)*2*Mth.PI);
+            item("minecraft:diamond",-1+3*k,1.2f+Mth.sin(k*Mth.PI),k,19);
+            tag("ME",2,2.2f,1,ICE);
+        }
+    }
     private void logistics(){
         place("minecraft:barrel",-1,0,0,0);
         if(t<1)item("minecraft:iron_ingot",-1,1.8f-at(.3f,.5f),0,16);
@@ -276,6 +372,7 @@ final class GuideScene extends GuideStage {
         if(k>.7f)outline(1,.01f,0,1.05f,1.04f,1.05f,GREEN);
     }
     private void network(){
+        if(id.contains("starglass")) { starfall(); return; }
         switch(id){
             case "wireless" -> {
                 tower(-2,0,0,0);
@@ -314,7 +411,7 @@ final class GuideScene extends GuideStage {
         if(t<1.26f){
             for(int x=-1;x<=1;x++)for(int y=0;y<3;y++){
                 float k=at(1,.26f);
-                if(t>(y*3+x+1)*.065f)item(x==0&&y==1?"minecraft:quartz":"minecraft:iron_ingot",
+                if((x==0||y==1)&&t>(y*3+x+1)*.065f)item(x==0&&y==1?"minecraft:copper_ingot":"minecraft:iron_ingot",
                         x*(1-k),1.39f+(y-1)*.94f*(1-k),0,14);
             }
         }else {
@@ -359,6 +456,7 @@ final class GuideScene extends GuideStage {
         if(t>=1.55f&&t<2)outline(x,.01f,0,1.2f,1.58f,1.2f,GREEN);
         if(t<2)return;
         float u=at(2,.68f);
+        if(id.contains("starglass")) { starfall(); return; }
         switch(id){
             case "chip_silk","chip_fortune" -> {
                 model("minecraft:diamond_ore",-2,0,0,1-u);

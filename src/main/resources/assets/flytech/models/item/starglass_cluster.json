@@ -1,0 +1,4 @@
+{
+  "parent": "flytech:block/starglass_cluster",
+  "render_type": "minecraft:translucent"
+}

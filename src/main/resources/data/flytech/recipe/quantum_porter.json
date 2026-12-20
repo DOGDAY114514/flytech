@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ISI",
+    "FCF",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "flytech:flight_frame"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "R": {
+      "item": "ae2:fluix_crystal"
+    },
+    "S": {
+      "item": "flytech:pure_starglass"
+    }
+  },
+  "result": {
+    "id": "flytech:quantum_porter",
+    "count": 1
+  }
+}

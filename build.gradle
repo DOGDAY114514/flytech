@@ -80,3 +80,16 @@ tasks.named('jar') {
         attributes 'Implementation-Version': project.version
     }
 }
+
+// Compile-only artifacts. FlyTech itself supplies these classes at runtime.
+def shipApi = tasks.register('shipApiJar', Jar) {
+    archiveClassifier = 'ship-api'
+    from sourceSets.main.output
+    include 'com/flytech/api/ship/**'
+}
+def shipSources = tasks.register('shipApiSourcesJar', Jar) {
+    archiveClassifier = 'ship-api-sources'
+    from sourceSets.main.allJava
+    include 'com/flytech/api/ship/**'
+}
+tasks.named('assemble') { dependsOn shipApi, shipSources }

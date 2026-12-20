@@ -89,6 +89,16 @@ abstract class GuideStage {
         return ResourceLocation.parse(name.contains(":")?name:"flytech:"+name);
     }
 
+    void carrier(float x,float y,float length) {
+        var pose=g.pose();
+        pose.pushPose();
+        pose.translate(x,y,0);
+        pose.mulPose(Axis.YP.rotationDegrees(78));
+        float scale=length/com.flytech.logic.Flagship.LENGTH;
+        pose.scale(scale,scale,scale);
+        FlagshipRenderer.preview(pose,g.bufferSource(),t*20);
+        pose.popPose();
+    }
     void block(String name,float x,float y,float z) { model(name,x,y,z,1); }
     void place(String name,float x,float y,float z,float start) {
         float k=at(start,.19f);
@@ -111,7 +121,8 @@ abstract class GuideStage {
         pose.translate(-.5f,-.5f,-.5f);
         // Flying blocks are invisible to the normal world pass. Draw their baked geometry directly.
         renderer.getModelRenderer().renderModel(pose.last(),
-                g.bufferSource().getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS)),
+                g.bufferSource().getBuffer(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().contains("starglass")
+                        ?RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS):RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS)),
                 state,renderer.getBlockModel(state),1,1,1,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,ModelData.EMPTY,null);
         pose.popPose();
     }

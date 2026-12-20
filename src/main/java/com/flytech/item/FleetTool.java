@@ -18,7 +18,10 @@ public class FleetTool extends Item {
     }
     @Override public InteractionResultHolder<ItemStack> use(Level l, Player p, InteractionHand hand) {
         if (!chip.isEmpty()) return InteractionResultHolder.pass(p.getItemInHand(hand));
-        if (p instanceof ServerPlayer sp) Console.open(sp,null);
+        if (p instanceof ServerPlayer sp) {
+            if (p.getVehicle() instanceof Flagship) Bridge.openPilot(sp);
+            else Console.open(sp,null);
+        }
         return InteractionResultHolder.sidedSuccess(p.getItemInHand(hand),l.isClientSide);
     }
     @Override public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext ctx) {

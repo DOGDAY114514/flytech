@@ -1,0 +1,29 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.144'
+}
+
+group = 'example.ship'
+version = '1.0.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = '21.1.265'
+    mods {
+        ship_example { sourceSet sourceSets.main }
+    }
+}
+
+def apiName = 'flytech-1.21.1-2.0.0-ship-api.jar'
+def api = file("libs/$apiName")
+if (!api.exists()) api = file("../../build/libs/$apiName")
+if (!api.exists()) throw new GradleException("Place $apiName in libs/ or run FlyTech's shipApiJar task.")
+
+dependencies {
+    compileOnly files(api)
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+if (project.hasProperty('shipQa')) {
+    sourceSets.main.java.srcDir 'src/qa/java'
+    tasks.named('jar') { archiveClassifier = 'qa' }
+}

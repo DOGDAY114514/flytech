@@ -232,12 +232,18 @@ public final class FlyTechSelfTest {
         if (automated && ticks==1037) longFlight &= CarrierTest.second(event.getServer().overworld());
         if (automated && ticks==1067) CarrierTest.engage(event.getServer().overworld());
         if (automated && ticks==1091) longFlight &= CarrierTest.disengage(event.getServer().overworld());
+        if (automated && ticks==1106 && Files.exists(Path.of("ship-api-test.flag")))
+            longFlight &= CarrierTest.adapterChecks(event.getServer().overworld());
         if (automated && ticks==1107) longFlight &= CarrierTest.move(event.getServer().overworld());
         if (automated && ticks==865) FleetTest.setup(event.getServer().overworld());
         if (automated && ticks==1010) longFlight &= FleetTest.check(event.getServer().overworld());
         if (automated && ticks==1120) longFlight &= CarrierTest.crafted(event.getServer().overworld());
         if (automated && ticks==1120) longFlight &= FleetTest.cleanup(event.getServer().overworld());
         if (phase == 6 && (!automated || ticks >= 1120)) {
+            if (automated && Files.exists(Path.of("ship-api-test.flag"))) {
+                if (ticks<1180) return;
+                longFlight &= CarrierTest.adapterRollback(event.getServer().overworld());
+            }
             if (automated) {
                 var level = event.getServer().overworld();
                 boolean stopped = level.getBlockEntity(POWER.above(133)) instanceof MeFlyerBlockEntity

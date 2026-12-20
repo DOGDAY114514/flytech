@@ -8,13 +8,13 @@
   ],
   "key": {
     "I": {
-      "item": "minecraft:iron_ingot"
+      "item": "minecraft:copper_ingot"
     },
     "F": {
       "item": "flytech:flight_frame"
     },
     "E": {
-      "item": "minecraft:ender_pearl"
+      "item": "minecraft:compass"
     }
   },
   "result": {

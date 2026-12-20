@@ -40,7 +40,7 @@ public final class Automation {
     static void run(ServerLevel l,FleetMachine m,IGrid grid) {
         if (grid==null || !m.options.getBoolean("work") || !List.of("builder","harvester","logistics").contains(m.kind)) return;
         var storage=grid.getStorageService().getInventory();
-        for (int i=0;i<(m.chip("speed") ? 4 : 1);i++) {
+        for (int i=0;i<m.rate();i++) {
             if (!Fleet.pay(grid,m.chip("efficiency") ? 8 : 16)) { m.report="缺电"; return; }
             switch (m.kind) {
                 case "builder" -> build(l,m,storage);
@@ -58,6 +58,9 @@ public final class Automation {
                 && !FlyTechConfig.protectedBlocks().contains(s.getBlock());
     }
     static String capture(ServerPlayer p,FleetMachine m) {
+        return capture(p,m,null);
+    }
+    static String capture(ServerPlayer p,FleetMachine m,CompoundTag target) {
         var sel=FlyerSelection.get(p);
         if (sel==null || !sel.hasB()) return "先用框选器选择两个角";
         var a=sel.a(); var b=sel.b();
@@ -68,7 +71,7 @@ public final class Automation {
         var l=p.serverLevel();
         for (int y=0;y<h;y++) for (int x=0;x<w;x++) for (int z=0;z<d;z++) {
             var pos=base.offset(x,y,z);
-            if (!l.isLoaded(pos) || !Claims.allowed(l,pos,m)) return "选区未加载或无权限";
+            if (!l.isLoaded(pos) || !Claims.allowed(l,pos,m==null?p.getUUID():m.owner())) return "选区未加载或无权限";
             var s=l.getBlockState(pos);
             if (!simple(l,pos,s)) continue;
             var e=new CompoundTag();
@@ -77,6 +80,7 @@ public final class Automation {
             list.add(e);
         }
         if (list.isEmpty()) return "选区内没有可复制的实心方块";
+        if(target!=null) { target.put("plan",list); return "蓝图导入 "+list.size()+" 格"; }
         m.options.putLong("origin",base.subtract(m.getBlockPos()).asLong());
         m.options.put("plan",list); m.options.putBoolean("work",false); m.scan=0; m.setChanged();
         return "已导入 "+list.size()+" 格 · 建造从东侧开始，修复使用原址";
@@ -153,7 +157,7 @@ public final class Automation {
             if (!m.vault.view().isEmpty()) { m.report="缓冲等待入网"; return; }
         }
         if (out) {
-            if (!m.chip("filter") || filters.getFirst().isEmpty()) { m.report="导出需要过滤芯片和 ID"; return; }
+            if ((!m.chip("filter") && !m.kind.equals("area_export")) || filters.getFirst().isEmpty()) { m.report="导出需要过滤芯片和 ID"; return; }
             for (String id:filters) {
                 var key=ResourceLocation.tryParse(id);
                 if (key==null) continue;

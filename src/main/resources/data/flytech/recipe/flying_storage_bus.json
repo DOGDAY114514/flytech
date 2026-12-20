@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SFS",
+    "FCF",
+    "SFS"
+  ],
+  "key": {
+    "S": {
+      "item": "flytech:starglass_crystal"
+    },
+    "F": {
+      "item": "flytech:me_flyer"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    }
+  },
+  "result": {
+    "id": "flytech:flying_storage_bus",
+    "count": 4
+  }
+}

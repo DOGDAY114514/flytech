@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SFS",
+    "FCF",
+    "SFS"
+  ],
+  "key": {
+    "F": {
+      "item": "flytech:me_flyer"
+    },
+    "S": {
+      "item": "minecraft:wheat_seeds"
+    },
+    "C": {
+      "item": "minecraft:wooden_hoe"
+    }
+  },
+  "result": {
+    "id": "flytech:area_farm",
+    "count": 4
+  }
+}
