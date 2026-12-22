@@ -224,7 +224,7 @@ final class Ship {
             if(pos.equals(m.getBlockPos())||s.getDestroySpeed(l,pos)<0||FlyTechConfig.protectedBlocks().contains(s.getBlock())
                     ||!(Automation.simple(l,pos,s)||be instanceof BarrelBlockEntity||be instanceof AbstractFurnaceBlockEntity
                         ||be instanceof FleetMachine f&&f.mayOperate(p)&&!f.deck.working()&&f.flights.isEmpty()
-                        &&!f.kind.equals("mothership")&&!f.kind.equals("quantum_matrix")))return "暂不支持 "+pos.toShortString();
+                        &&!f.kind.equals("mothership")&&!f.kind.equals("quantum_matrix")&&!f.options.contains("buildAt")&&!(f.kind.equals("terraformer")&&f.options.getBoolean("work"))))return "暂不支持 "+pos.toShortString();
             cells.add(new Cell(pos,s,be,null,null));
         }
         if(cells.isEmpty()||!m.plant.spend(4096+256*cells.size()))return "没有可移动方块或电力不足";

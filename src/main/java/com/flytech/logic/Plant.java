@@ -21,7 +21,7 @@ import static appeng.api.config.Actionable.*;
 import static com.flytech.logic.Automation.SOURCE;
 
 public final class Plant implements IEnergyStorage,IItemHandler {
-    public static final Set<String> TYPES=Set.of("area_import","area_export","area_power","area_pattern","area_tick","area_repair","area_builder","area_demolisher","area_farm","area_balance","crystal_garden","crystal_refinery","reconstructor","singularity_press","resonator","industry_hub","quantum_matrix","fusion_reactor","void_rift","space_elevator","artificial_sun","dimension_core","dyson_sphere","ship_mine","ship_replicator","ship_collector","ship_production","ship_transport","ship_satellite","ship_hangar");
+    public static final Set<String> TYPES=Set.of("area_import","area_export","area_power","area_pattern","area_tick","area_repair","area_builder","area_demolisher","area_farm","area_balance","crystal_garden","crystal_refinery","reconstructor","singularity_press","resonator","industry_hub","quantum_matrix","fusion_reactor","void_rift","space_elevator","artificial_sun","dimension_core","dyson_sphere","quantum_copier","universal_factory","black_hole","infinite_core","star_dock","terraformer","star_gate","ship_mine","ship_replicator","ship_collector","ship_production","ship_transport","ship_satellite","ship_hangar");
     public static boolean supports(String id){return TYPES.contains(id);}
     final FleetMachine m;
     final StockPlanner planner=new StockPlanner();
@@ -30,25 +30,49 @@ public final class Plant implements IEnergyStorage,IItemHandler {
     };
     final String id;
     List<AEItemKey> seeds;
+    Set<AEKey> emitted=Set.of();
+    final Map<AEKey,Long> harvests=new LinkedHashMap<>();
+    AEItemKey orderSeed;
+    boolean legacyFrame;
     int power;
+    int targetCursor;
+    BlueprintSurvey survey;
+    net.minecraft.nbt.ListTag measuredPlan;
+    BlockPos planSize;
+    String buildResult="";
+    int skipped;
+    long nextTransform;
     long last,flow,stock;
     Item requested;
     long requestUntil;
     Item mineral(ServerLevel l){
-        return requested!=null&&requestUntil>=l.getGameTime()?requested:ORES[l.random.nextInt(ORES.length)];
+        if(requested!=null&&requestUntil>=l.getGameTime())return requested;
+        var selected=selected();if(Empire.ore(selected))return selected;
+        return ORES[l.random.nextInt(ORES.length)];
     }
 
     String metrics="";
     static final int MAX=1_000_000_000;
-    static final String[] CRYSTALS={"starglass_crystal","pure_starglass","superconducting_starglass","quantum_starglass","void_starglass","eternal_starglass"};
+    static final String[] CRYSTALS={"starglass_crystal","pure_starglass","superconducting_starglass","quantum_starglass","void_starglass","eternal_starglass","stellar_starglass","singularity_starglass","genesis_starglass"};
     public Plant(FleetMachine m){this.m=m;id=m.kind;}
     public void close(){planner.cancel();}
     public void save(CompoundTag t,HolderLookup.Provider r){
+        if(Structure.radius(id)>0)t.putBoolean("legacyFrame",legacyFrame);
+        if(id.equals("terraformer")&&m.options.getBoolean("work"))t.putInt("terrainProgress",m.scan);
+        if(id.equals("dyson_sphere"))t.putString("stellarReserve",Empire.bank(this).toString());
+        if(id.equals("black_hole"))t.putLong("massPoints",m.options.getLong("points"));
+        if(id.equals("star_dock")){t.putInt("drones",m.options.getInt("drones"));t.putBoolean("fighters",m.options.getBoolean("fighters"));}
         if(power>0)t.putInt("power",power);
         t.put("materials",input.serializeNBT(r));
         var goals=new CompoundTag();planner.save(goals,r);t.put("policy",goals);
     }
     public void load(CompoundTag t,HolderLookup.Provider r){
+        // Pre-2.2 industrial saves always have a materials tag, even when their slots are empty.
+        legacyFrame=Structure.radius(id)>0&&!MegaWorks.IDS.contains(id)&&(t.contains("legacyFrame")?t.getBoolean("legacyFrame"):t.contains("materials"));
+        if(t.contains("terrainProgress"))m.scan=Math.max(0,t.getInt("terrainProgress"));
+        if(t.contains("stellarReserve"))m.options.putString("stellarFE",t.getString("stellarReserve"));
+        if(t.contains("massPoints"))m.options.putLong("points",t.getLong("massPoints"));
+        if(t.contains("drones")){m.options.putInt("drones",t.getInt("drones"));m.options.putBoolean("fighters",t.getBoolean("fighters"));}
         power=Math.clamp(t.getInt("power"),0,MAX);
         if(t.contains("materials"))input.deserializeNBT(r,t.getCompound("materials"));
         planner.read(t.getCompound("policy"),r);
@@ -67,24 +91,26 @@ public final class Plant implements IEnergyStorage,IItemHandler {
     }
     public int getSlots(){return 18;}
     public int getSlotLimit(int i){return 64;}
-    public boolean isItemValid(int i,ItemStack s){return i>=0&&i<9;}
+    public boolean isItemValid(int i,ItemStack s){return !id.equals("infinite_core")&&i>=0&&i<9;}
     public ItemStack insertItem(int i,ItemStack s,boolean sim){return isItemValid(i,s)?input.insertItem(i,s,sim):s;}
     private AEItemKey output(int i){
         for(var k:m.vault.view().keySet())if(k instanceof AEItemKey item && i--==9)return item;
         return null;
     }
     public ItemStack getStackInSlot(int i){
+        if(id.equals("infinite_core"))return ItemStack.EMPTY;
         if(i<9)return input.getStackInSlot(i);
         var k=output(i);return k==null?ItemStack.EMPTY:k.toStack((int)Math.min(k.getMaxStackSize(),m.vault.view().getLong(k)));
     }
     public ItemStack extractItem(int i,int n,boolean sim){
-        if(i<9)return input.extractItem(i,n,sim);
+        // Automation may drain finished goods only. The owner can retrieve materials from the panel.
+        if(id.equals("infinite_core")||i<9)return ItemStack.EMPTY;
         var k=output(i);if(k==null||n<=0)return ItemStack.EMPTY;
         int got=(int)m.vault.extract(k,Math.min(k.getMaxStackSize(),n),sim?SIMULATE:MODULATE,SOURCE);
         return got==0?ItemStack.EMPTY:k.toStack(got);
     }
     IGrid grid(){return m.isOnline()?m.gridNode().getGrid():null;}
-    private static final class Flux {
+    static final class Flux {
         static final AEKey FE=resolve();
         static AEKey resolve(){
             if(!net.neoforged.fml.ModList.get().isLoaded("appflux"))return null;
@@ -96,33 +122,36 @@ public final class Plant implements IEnergyStorage,IItemHandler {
         }
     }
     // All internal prices are expressed in FE. The local buffer absorbs partial transactions.
-    boolean spend(int cost){
-        if(m.chip("efficiency"))cost=Math.max(1,cost/2);
-        return spendExact(cost);
-    }
+    int price(int cost){return m.chip("efficiency")?Math.max(1,cost/2):cost;}
+    boolean spend(int cost){return spendExact(price(cost));}
     boolean spendExact(int cost){
         var g=grid();
-        if(power<cost && g!=null){
+        if(power<cost && canReceive() && g!=null){
             int missing=cost-power;
             if(Flux.FE!=null)receiveEnergy((int)g.getStorageService().getInventory().extract(Flux.FE,missing,MODULATE,SOURCE),false);
             missing=cost-power;
             if(missing>0&&Fleet.pay(g,missing/2d))receiveEnergy(missing,false);
         }
+        if(power<cost&&canReceive()&&m.fleet()>0)Empire.draw(this,cost-power);
         if(power<cost){m.report="等待 "+cost+" FE / "+(cost/2)+" AE";return false;}
         power-=cost;m.setChanged();return true;
     }
     boolean generator(){return id.equals("fusion_reactor")||id.equals("artificial_sun")||id.equals("dyson_sphere");}
     private void generate(ServerLevel l){
         int watts=switch(id){case "fusion_reactor"->65536;case "artificial_sun"->1048576;default->16777216;};
+        boolean boost=id.equals("fusion_reactor")&&m.options.getBoolean("boost");
+        if(boost)watts*=4;
         if(id.equals("fusion_reactor")&&power<=MAX-watts){
             int fuel=m.options.getInt("fuel");
             if(fuel>0||take(AEItemKey.of(StarGlass.CRYSTAL.get()),1)){
-                m.options.putInt("fuel",fuel>0?fuel-1:119);power+=watts;
-            }else m.report="需要星璃水晶";
+                int burns=Math.min(boost?4:1,fuel>0?fuel:120);
+                m.options.putInt("fuel",(fuel>0?fuel:120)-burns);power+=65536*burns;
+            }else m.report="等待星璃水晶";
         }else if(!id.equals("fusion_reactor"))power=Math.min(MAX,power+watts);
         int before=power;
         var node=m.gridNode();
-        if(id.equals("artificial_sun"))AreaWork.broadcast(l,this);
+        if(id.equals("artificial_sun")){AreaWork.broadcast(l,this);Empire.sun(l,this);}
+        if(id.equals("dyson_sphere")){Empire.reserve(this);before=power;}
         if(node!=null&&power>0){
             var g=node.getGrid();
             var es=g.getEnergyService();
@@ -138,7 +167,7 @@ public final class Plant implements IEnergyStorage,IItemHandler {
             var target=l.getCapability(Capabilities.EnergyStorage.BLOCK,p,side.getOpposite());
             if(target!=null&&target.canReceive())power-=Math.clamp(target.receiveEnergy(power,false),0,power);
         }
-        if(before>0)m.report="已输出 "+(before-power)+" FE / 10t";
+        if(before>0)m.report=(m.report.startsWith("等待")?"等待燃料 · ":"")+"已输出 "+(before-power)+" FE / 10t";
         m.setChanged();
     }
     private void inject(appeng.api.networking.energy.IEnergyService es,int n){
@@ -175,12 +204,13 @@ public final class Plant implements IEnergyStorage,IItemHandler {
     void produce(Item item,int n){put(new ItemStack(item),n);m.report=item.getDescription().getString()+" ×"+n;}
     static Item item(String id){return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id.contains(":")?id:"flytech:"+id));}
     static final Item[] ORES={Items.IRON_INGOT,Items.COPPER_INGOT,Items.GOLD_INGOT,Items.REDSTONE,Items.EMERALD,Items.LAPIS_LAZULI,Items.DIAMOND,Items.COAL,Items.QUARTZ,Items.NETHERITE_SCRAP,Items.ENDER_PEARL,Items.AMETHYST_SHARD};
-    Item selected(){var name=ResourceLocation.tryParse(m.options.getString("filter"));return name==null?Items.AIR:BuiltInRegistries.ITEM.get(name);}
+    Item selected(){var name=ResourceLocation.tryParse(m.options.getString(id.equals("black_hole")||id.equals("quantum_copier")?"sampleId":"filter"));return name==null?Items.AIR:BuiltInRegistries.ITEM.get(name);}
     void update(ServerLevel l){
         boolean working=m.enabled()&&m.owner()!=null;
         if(working&&Structure.radius(id)>0)working=Structure.formed(l,m);
         if(working&&id.startsWith("ship_"))working=ShipSystems.docked(l,m);
-        if(!working){if(!m.enabled())m.report="已暂停";m.syncVisual(false,new int[0]);m.deck.matrix(false);return;}
+        if(!working){planner.cancel();Empire.off(this);if(!m.enabled())m.report="已暂停";m.syncVisual(false,new int[0]);m.deck.matrix(false);return;}
+        if(Empire.special(l,this))return;
         flush();
         m.report="运行中";
         if(generator())generate(l);
@@ -189,7 +219,7 @@ public final class Plant implements IEnergyStorage,IItemHandler {
             else if(spend(16))IndustryPanel.control(this,l);
         }else if(id.equals("quantum_matrix")){
             boolean on=grid()!=null&&spend(128);
-            m.deck.matrix(on);m.report=on?"量子 CPU 在线":"等待 ME 供电";
+            m.deck.matrix(on);m.report=on?"1024 个量子 CPU · 忙碌 "+m.deck.busyMatrixSlots():"等待 ME 供电";
         }else if(id.equals("resonator"))AreaWork.resonate(l,this);
         else if(id.startsWith("ship_"))ShipSystems.work(l,this);
         else for(int i=0;i<m.rate();i++)if(!process(l))break;
@@ -199,7 +229,7 @@ public final class Plant implements IEnergyStorage,IItemHandler {
     private boolean process(ServerLevel l){
         switch(id){
             case "crystal_refinery" -> {
-                for(int i=0;i<5;i++){
+                for(int i=0;i<CRYSTALS.length-1;i++){
                     var k=AEItemKey.of(item(CRYSTALS[i]));
                     if(!input.getStackInSlot(0).isEmpty()&&!k.matches(input.getStackInSlot(0)))continue;
                     if(selected()!=Items.AIR&&selected()!=item(CRYSTALS[i+1]))continue;
@@ -244,6 +274,7 @@ public final class Plant implements IEnergyStorage,IItemHandler {
                 produce(target,1);
             }
             case "void_rift","space_elevator" -> {
+                if(id.equals("space_elevator")&&m.options.getBoolean("orbit"))return Empire.satellite(l,this);
                 if(!spend(8192))return false;
                 var ore=mineral(l);
                 produce(ore,id.equals("void_rift")?16:64);

@@ -12,12 +12,14 @@ import java.util.concurrent.*;
 import static appeng.api.config.Actionable.SIMULATE;
 import static com.flytech.logic.Automation.SOURCE;
 
-/** One outstanding AE calculation per ship. Revalidate the grid and deficit at commit time. */
+/** Limit concurrent AE calculations per planner and recheck the grid and deficit before submission. */
 final class StockPlanner {
     AEKey sample;
     private final Map<AEKey,Long> goals=new LinkedHashMap<>();
     final Map<AEKey,Long> low=new LinkedHashMap<>();
     private final Set<AEKey> filling=new HashSet<>();
+    private final Map<AEKey,StockPlanner> parallel=new LinkedHashMap<>();
+    private boolean worker;
     private int cursor;
     private Future<ICraftingPlan> pending;
     private AEKey target;
@@ -47,6 +49,10 @@ final class StockPlanner {
     }
     boolean previewing() { return pending!=null && preview; }
     void cancel() {
+        parallel.values().forEach(StockPlanner::cancel);parallel.clear();
+        clearCalculation();
+    }
+    private void clearCalculation() {
         if(pending!=null) pending.cancel(true);
         pending=null; grid=null;
     }
@@ -79,8 +85,16 @@ final class StockPlanner {
         var g=m.gridNode().getGrid();
         var svc=g.getCraftingService();
         if(analyze) report.clear();
-        if(!analyze && !svc.isCraftable(key) && IndustryPanel.source(m,key))return status="调度采集 · "+name(key);
-        if(!svc.isCraftable(key)) return status="缺少样板 · "+name(key);
+        if(!analyze && !svc.canEmitFor(key) && !svc.isCraftable(key) && IndustryPanel.source(m,key))return status="调度采集 · "+name(key);
+        if(!svc.canEmitFor(key)&&!svc.isCraftable(key)) {
+            if(analyze&&m.getLevel() instanceof net.minecraft.server.level.ServerLevel l){
+                for(var h:l.getRecipeManager().getRecipes()){
+                    var recipe=Workshop.describe(l,h);
+                    if(recipe!=null&&recipe.outputs().containsKey(key)){report.add("检查工厂或样板 · "+recipe.type());break;}
+                }
+            }
+            return status="缺少样板 · "+name(key);
+        }
         if(!analyze && svc.isRequesting(key)) return status="合成中 · "+name(key);
         grid=g; target=key; amount=num; preview=analyze; started=m.plant==null?m.getLevel().getGameTime():m.getLevel().getServer().getTickCount();
         var node=m.gridNode();
@@ -93,6 +107,15 @@ final class StockPlanner {
     }
     void tick(FleetMachine m,long time) {
         var g=m.gridNode().getGrid();
+        if(!parallel.isEmpty()){
+            var it=parallel.entrySet().iterator();
+            while(it.hasNext()){
+                var entry=it.next();var task=entry.getValue();var k=entry.getKey();
+                if(!goals.containsKey(k)){task.cancel();it.remove();continue;}
+                task.goals.put(k,goals.get(k));task.tick(m,time);
+                if(task.pending==null){status=task.status;it.remove();}
+            }
+        }
         if(pending!=null) {
             if(grid!=g || time-started>600) { cancel(); status="网络变更或计算超时"; return; }
             if(!pending.isDone()) return;
@@ -100,6 +123,9 @@ final class StockPlanner {
                 var p=pending.get();
                 if(preview) {
                     report.clear();
+                    long idle=g.getCraftingService().getCpus().stream().filter(c->!c.isBusy()).count();
+                    if(idle==0)report.add("缺空闲 CPU");
+                    if(g.getEnergyService().getStoredPower()<64)report.add("AE 储能低于 64");
                     report.add(name(target)+" ×"+amount+"  /  "+p.bytes()+" B  /  "+p.patternTimes().size()+" 道工序");
                     p.patternTimes().entrySet().stream().max(Map.Entry.comparingByValue()).ifPresent(e->
                         report.add("最多批次 · "+name(e.getKey().getPrimaryOutput().what())+" ×"+e.getValue()));
@@ -117,16 +143,25 @@ final class StockPlanner {
                 }
             } catch(InterruptedException ex) { Thread.currentThread().interrupt(); }
             catch(ExecutionException | CancellationException ex) { status="计算失败"; }
-            finally { cancel(); }
-        } else if(!goals.isEmpty() && time>=nextCheck) {
+            finally { clearCalculation(); }
+        } else if(!worker && !goals.isEmpty() && time>=nextCheck) {
             nextCheck=time+40;
             var keys=new ArrayList<>(goals.keySet());
-            var k=keys.get(Math.floorMod(cursor++,keys.size()));
-            long missing=goals.get(k)-count(g,k);
-            if(missing<=0)filling.remove(k);
-            if(goals.get(k)-missing<low.getOrDefault(k,goals.get(k)))filling.add(k);
-            if(missing>0 && filling.contains(k)) plan(m,k,Math.min(missing,65536),false);
-            else status="已达标 · "+name(k);
+            int slots=Math.clamp(g.getCraftingService().getCpus().stream().filter(c->!c.isBusy()).limit(4).count(),1,4);
+            for(int i=0;i<Math.min(16,keys.size())&&parallel.size()+(pending!=null?1:0)<slots;i++){
+                var k=keys.get(Math.floorMod(cursor++,keys.size()));
+                if(parallel.containsKey(k))continue;
+                long missing=goals.get(k)-count(g,k);
+                if(missing<=0)filling.remove(k);
+                if(goals.get(k)-missing<low.getOrDefault(k,goals.get(k)))filling.add(k);
+                if(missing<=0||!filling.contains(k)){if(pending==null)status="已达标 · "+name(k);continue;}
+                if(pending==null)plan(m,k,Math.min(missing,65536),false);
+                else{
+                    var task=new StockPlanner();task.worker=true;task.goals.put(k,goals.get(k));
+                    task.plan(m,k,Math.min(missing,65536),false);
+                    if(task.pending!=null)parallel.put(k,task);
+                }
+            }
         }
     }
 }

@@ -133,7 +133,7 @@ public final class Flagship extends Entity {
         return f.title+(add?"工厂上线 · 样板已载入":"工厂已回存 ME");
     }
     public int energy() { return entityData.get(POWER); }
-    private void charge(int n) { entityData.set(POWER,Math.clamp(n,0,CAPACITY)); }
+    void charge(int n) { entityData.set(POWER,Math.clamp(n,0,CAPACITY)); }
     @Override protected void addAdditionalSaveData(CompoundTag t) {
         t.put("factories",entityData.get(FACTORIES).copy());
         t.putInt("fleet",fleet); t.putInt("energy",energy()); t.put("uplink",uplink.copy());
@@ -194,7 +194,7 @@ public final class Flagship extends Entity {
         int w=WIDTH/2,d=(LENGTH+extra)/2;
         return new AABB(p.getX()-w,p.getY(),p.getZ()-d,p.getX()+w+1,p.getY()+HEIGHT,p.getZ()+d+1);
     }
-    private AABB extent(float yaw) {
+    AABB extent(float yaw) {
         double angle=Math.toRadians(yaw), c=Math.abs(Math.cos(angle)), s=Math.abs(Math.sin(angle));
         double half=(LENGTH+extra())*.5;
         double x=WIDTH*.5*c+half*s, z=WIDTH*.5*s+half*c;
@@ -214,7 +214,7 @@ public final class Flagship extends Entity {
                 l.getChunkSource().addRegionTicket(FLIGHT,target,0,target);
             }
     }
-    private boolean clear(ServerLevel l,AABB box,boolean arrival) {
+    boolean clear(ServerLevel l,AABB box,boolean arrival) {
         if(!spaceFree(l,box,owner,arrival,null) || occupied(l,box,this)) return false;
         return !arrival || l.getEntitiesOfClass(LivingEntity.class,box,e->!e.isSpectator() && !hasPassenger(e)).isEmpty();
     }
@@ -252,6 +252,10 @@ public final class Flagship extends Entity {
     }
     String jump(ServerPlayer p,FlightLog.Point point) {
         if(!allowed(p) || getFirstPassenger()!=p) return "请在驾驶舱操作";
+        return travel(p,point,true);
+    }
+    String travel(ServerPlayer p,FlightLog.Point point,boolean piloted){
+        if(!piloted&&(isVehicle()||!java.util.Objects.equals(p.getUUID(),owner)||!manage(p)||p.level()!=level()))return "只能调动本维度无人驾驶的自有舰船";
         if (level().getGameTime()<cooldown) return "跃迁引擎冷却中";
         if (energy()<4096) return "跃迁需要 4096 AE";
         if(busy() || workshop.hasOutput()) return "请先等待 CPU 和回存完成";
@@ -268,9 +272,11 @@ public final class Flagship extends Entity {
         ship.charge(ship.energy()-4096);
         ship.cooldown=out.getGameTime()+100;
         ship.stop();
-        if (p.level()==out && p.getVehicle()!=ship) p.startRiding(ship,true);
-        if(p.getVehicle()==ship)ship.positionRider(p);
-        p.fallDistance=0;
+        if(piloted){
+            if (p.level()==out && p.getVehicle()!=ship) p.startRiding(ship,true);
+            if(p.getVehicle()==ship)ship.positionRider(p);
+            p.fallDistance=0;
+        }else ship.getPersistentData().remove("ftEscort");
         phase(out,ship);
         Defence.ripple(out,destination);
         return "已抵达 "+point.name();
@@ -308,9 +314,9 @@ public final class Flagship extends Entity {
             return;
         }
         if(tickCount%20==1 || workshop.hasOutput()) syncPort();
-        industry.tick(this,l);
+        industry.tick(this,l);FleetOps.ship(this,l);
         if(tickCount%20==0){
-            boolean hangar=ShipSystems.linked(this,"ship_hangar"),orbit=ShipSystems.linked(this,"ship_satellite");
+            boolean hangar=(ShipSystems.linked(this,"ship_hangar")||ShipSystems.linked(this,"star_dock")),orbit=ShipSystems.linked(this,"ship_satellite");
             if(hangar!=expanded()||orbit!=satellite()){
                 var info=entityData.get(FACTORIES).copy();
                 info.putBoolean("extraHangar",hangar);info.putBoolean("satellite",orbit);

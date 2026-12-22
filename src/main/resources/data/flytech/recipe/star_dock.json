@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "SCS",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "flytech:flight_frame"
+    },
+    "S": {
+      "item": "flytech:genesis_starglass"
+    },
+    "C": {
+      "item": "flytech:mothership"
+    },
+    "R": {
+      "item": "flytech:industrial_singularity"
+    }
+  },
+  "result": {
+    "id": "flytech:star_dock",
+    "count": 1
+  }
+}

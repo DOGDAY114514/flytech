@@ -30,25 +30,37 @@ public final class DeckProvider implements ICraftingProvider {
     private AEItemKey frequency;
     private boolean rotatePair;
     public DeckProvider(FleetMachine port) { this.port=port; }
-    private CraftingCPUCluster matrix;
+    private final List<CraftingCPUCluster> matrix=new ArrayList<>();
     private Set<String> local=Set.of();
-    public Collection<CraftingCPUCluster> cpus() { return matrix==null?cpus.values():List.of(matrix); }
+    public Collection<CraftingCPUCluster> cpus() {
+        if(matrix.isEmpty())return cpus.values();
+        if(cpus.isEmpty())return matrix;
+        var all=new ArrayList<>(matrix);
+        all.addAll(cpus.values());
+        return all;
+    }
+    long busyMatrixSlots(){return matrix.stream().filter(CraftingCPUCluster::isBusy).count();}
     public void matrix(boolean on){
-        if(on==(matrix!=null))return;
+        if(on==!matrix.isEmpty())return;
         if(on){
-            matrix=newCpu(null);
-            if(port.options.contains("matrixCPU"))matrix.readFromNBT(port.options.getCompound("matrixCPU"),port.getLevel().registryAccess());
-        }else{
-            saveMatrix();
-            matrix=null;
-        }
+            var saved=port.options.getCompound("matrixCPU");
+            for(int i=0;i<1024;i++){
+                var cpu=newCpu(null);matrix.add(cpu);
+                if(saved.contains("slot"+i))cpu.readFromNBT(saved.getCompound("slot"+i),port.getLevel().registryAccess());
+                else if(i==0&&!saved.isEmpty()&&!saved.contains("version"))cpu.readFromNBT(saved,port.getLevel().registryAccess());
+            }
+        }else{saveMatrix();matrix.clear();}
         notifyGrid();
     }
     public void saveMatrix(){
-        if(matrix==null)return;
-        CompoundTag data=new CompoundTag();
-        matrix.writeToNBT(data,port.getLevel().registryAccess());
-        port.options.put("matrixCPU",data);
+        if(matrix.isEmpty())return;
+        var saved=new CompoundTag();saved.putInt("version",2);
+        for(int i=0;i<matrix.size();i++){
+            var cpu=matrix.get(i);
+            if(!cpu.isBusy()&&cpu.craftingLogic.getLastLink()==null)continue;
+            var tag=new CompoundTag();cpu.writeToNBT(tag,port.getLevel().registryAccess());saved.put("slot"+i,tag);
+        }
+        port.options.put("matrixCPU",saved);
     }
     void factories(Set<String> ids){
         if(!local.equals(ids)||!ids.isEmpty()){local=Set.copyOf(ids);refresh();}
@@ -56,6 +68,7 @@ public final class DeckProvider implements ICraftingProvider {
 
     private CraftingCPUCluster newCpu(Flagship ship) {
         var pos=port.getBlockPos();
+        final int number=matrix.size()+1;
         var cpu=new CraftingCPUCluster(pos,pos);
         var core=new CraftingBlockEntity(AEBlockEntities.CRAFTING_UNIT.get(),pos,AEBlocks.CRAFTING_UNIT.block().defaultBlockState()) {
             @Override public IGridNode getActionableNode() { return port.gridNode(); }
@@ -63,7 +76,7 @@ public final class DeckProvider implements ICraftingProvider {
             @Override public int getAcceleratorThreads() { return 0; }
             @Override public appeng.block.crafting.AbstractCraftingUnitBlock<?> getUnitBlock() { return AEBlocks.CRAFTING_UNIT.block(); }
             @Override public long getStorageBytes() { return Integer.MAX_VALUE; }
-            @Override public Component getCustomName() { return Component.literal(ship==null?"量子计算矩阵": "星穹母舰 #"+ship.fleet+" · "+ship.getStringUUID().substring(0,6)); }
+            @Override public Component getCustomName() { return Component.literal(ship==null?"量子计算矩阵 #"+number: "星穹母舰 #"+ship.fleet+" · "+ship.getStringUUID().substring(0,6)); }
         };
         core.setLevel(port.getLevel());
         var access=(CarrierCpuAccess)(Object)cpu;
@@ -116,6 +129,12 @@ public final class DeckProvider implements ICraftingProvider {
         long count=r.inputs().stream().filter(i->!i.tool()).map(i->i.choices().getFirst()).distinct().count();
         return count>0 && count<=9;
     }
+    private static boolean accepts(Set<String> installed,Workshop.Process process){
+        if(installed.contains(process.type()))return true;
+        var recipe=process.holder().value();
+        return installed.contains("普通熔炉")&&recipe instanceof net.minecraft.world.item.crafting.SmeltingRecipe
+                ||installed.contains("烟熏炉")&&recipe instanceof net.minecraft.world.item.crafting.SmokingRecipe;
+    }
     private void refresh() {
         if(!(port.getLevel() instanceof ServerLevel l)) return;
         if(rotatePair && frequency!=null && port.isOnline() && cpus.keySet().stream().noneMatch(s->s.workshop.hasOutput())
@@ -131,7 +150,7 @@ public final class DeckProvider implements ICraftingProvider {
         recipes=FactoryCatalog.get(l); mask=installed; patterns.clear();
         if(!mask.isEmpty()) for(var holder:manager.getRecipes()) {
             var process=Workshop.describe(l,holder);
-            if(process==null || (!local.isEmpty() && process.unique()) || !mask.contains(process.type()) || !encodable(process)) continue;
+            if(process==null || (!local.isEmpty() && process.unique()) || !accepts(mask,process) || !encodable(process)) continue;
             if(!rules.allows(process)) continue;
             if(process.unique()) process=pair(process,l);
             var input=new LinkedHashMap<AEKey,Long>();
@@ -201,6 +220,7 @@ public final class DeckProvider implements ICraftingProvider {
     private static List<GenericStack> stacks(Map<AEKey,Long> values) {
         return values.entrySet().stream().map(e->new GenericStack(e.getKey(),e.getValue())).toList();
     }
+    @Override public Set<AEKey> getEmitableItems(){return port.plant==null?Set.of():port.plant.emitted;}
     @Override public List<IPatternDetails> getAvailablePatterns() { return List.copyOf(patterns.keySet()); }
     private int cursor;
     private Collection<Flagship> dispatch() {
@@ -261,7 +281,7 @@ public final class DeckProvider implements ICraftingProvider {
         }
         provided.removeZeros();
         if(provided.size()!=0) return false;
-        if(local.contains(recipe.type()) && port.plant!=null){
+        if(port.plant!=null && accepts(local,recipe)){
             if(!port.plant.spend(Math.max(1,64/port.rate()))) return false;
             recipe.outputs().forEach(port.vault::insertInternal);
             return true;

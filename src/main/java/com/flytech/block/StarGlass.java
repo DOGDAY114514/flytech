@@ -31,6 +31,8 @@ public final class StarGlass {
     private static DeferredBlock<TransparentBlock> solid(String id,int glow) {
         return FlyTech.BLOCKS.register(id,()->new TransparentBlock(glass(glow)));
     }
+    public static final DeferredBlock<Block> CASING=FlyTech.BLOCKS.register("industrial_frame",()->new Block(
+            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(2.5f,12f).lightLevel(s->5)));
     public static final DeferredBlock<TransparentBlock> GLASS=solid("starglass_block",3);
     public static final DeferredBlock<TransparentBlock> SHELL=solid("starglass_meteorite",1);
     public static final DeferredBlock<TransparentBlock> VEIN=solid("starglass_vein",10);
@@ -41,7 +43,7 @@ public final class StarGlass {
         return FlyTech.BLOCKS.register(grade+"_budding_starglass",()->new Matrix(index));
     }
     public static final List<DeferredBlock<Matrix>> MATRICES=List.of(matrix("damaged",0),matrix("chipped",1),
-            matrix("flawed",2),matrix("flawless",3));
+            matrix("flawed",2),matrix("flawless",3),matrix("stellar",4),matrix("singularity",5),matrix("genesis",6));
     private static DeferredBlock<Shard> shard(String id,int stage) {
         return FlyTech.BLOCKS.register(id,()->new Shard(stage));
     }
@@ -50,7 +52,7 @@ public final class StarGlass {
     private static final List<DeferredBlock<? extends Block>> DISPLAY=new ArrayList<>();
     public static void register(IEventBus bus) {
         FEATURES.register(bus);
-        DISPLAY.addAll(List.of(GLASS,SHELL,VEIN,HEART));
+        DISPLAY.addAll(List.of(GLASS,SHELL,VEIN,HEART,CASING));
         DISPLAY.addAll(MATRICES); DISPLAY.addAll(STAGES);
         DISPLAY.forEach(b->FlyTech.ITEMS.registerSimpleBlockItem(b));
     }
@@ -96,11 +98,25 @@ public final class StarGlass {
             }
         }
         @Override public void animateTick(BlockState state,Level l,BlockPos p,RandomSource r) {
-            if(r.nextInt(7-grade)==0) sparkle(l,p,r,grade==3);
+            if(r.nextInt(7-grade)==0) sparkle(l,p,r,grade>=3);
+            if(grade>=4){
+                var color=grade==4?new Vector3f(1,.52f,.14f):grade==5?new Vector3f(.69f,.25f,1):new Vector3f(.16f,1,.74f);
+                double phase=l.getGameTime()*.07+grade;
+                l.addParticle(new DustParticleOptions(color,.82f),p.getX()+.5+Math.sin(phase)*.82,p.getY()+r.nextFloat(),p.getZ()+.5+Math.cos(phase)*.82,0,.02,0);
+            }
         }
     }
     public static final class Shard extends AmethystClusterBlock {
         public final int stage;
+        @Override protected List<ItemStack> getDrops(BlockState state,net.minecraft.world.level.storage.loot.LootParams.Builder context){
+            var drops=super.getDrops(state,context);
+            var center=context.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+            if(stage==3&&center!=null&&context.getLevel().getBlockState(BlockPos.containing(center).relative(state.getValue(FACING).getOpposite())).getBlock() instanceof Matrix matrix&&matrix.grade>=4){
+                var key=switch(matrix.grade){case 4->"stellar_starglass";case 5->"singularity_starglass";default->"genesis_starglass";};
+                if(drops.stream().anyMatch(s->s.is(CRYSTAL.get())))return new ArrayList<>(List.of(new ItemStack(FlyTech.INDUSTRY.get(key).get())));
+            }
+            return drops;
+        }
         Shard(int stage) {
             super(5+stage*3,5-stage,BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_CLUSTER)
                     .sound(SoundType.AMETHYST_CLUSTER).noOcclusion().lightLevel(s->4+stage*3));

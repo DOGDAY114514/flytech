@@ -12,7 +12,7 @@ import java.util.*;
 final class ShipSystems {
     static boolean docked(ServerLevel l,FleetMachine m){
         if(m.fleet()!=0&&m.isOnline())for(var other:Fleet.devices)
-            if(other instanceof FleetMachine f&&f.kind.equals("mothership")&&f.enabled()&&!f.isRemoved()
+            if(other instanceof FleetMachine f&&(f.kind.equals("mothership")||f.kind.equals("star_dock")&&f.active&&Objects.equals(f.owner(),m.owner()))&&f.enabled()&&!f.isRemoved()
                 &&f.fleet()==m.fleet()&&f.isOnline()&&f.gridNode().getGrid()==m.gridNode().getGrid())return true;
         m.report="等待同号母舰核心与 ME 网络";return false;
     }
@@ -20,6 +20,7 @@ final class ShipSystems {
         var g=ship.network(false);
         if(g==null)return false;
         for(var d:Fleet.devices)if(d instanceof FleetMachine f&&f.kind.equals(type)&&f.fleet()==ship.fleet
+                &&(!type.equals("star_dock")||f.active&&f.options.getBoolean("fighters")&&Objects.equals(f.owner(),ship.owner))
                 &&(!type.equals("ship_satellite")||f.options.getBoolean("work"))
                 &&!f.isRemoved()&&f.enabled()&&f.isOnline()&&f.gridNode().getGrid()==g)return true;
         return false;

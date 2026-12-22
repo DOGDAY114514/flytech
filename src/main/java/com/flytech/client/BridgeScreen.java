@@ -299,12 +299,12 @@ final class BridgeScreen extends Screen {
         button(g,"下一页",250,195,58,"page 1",false);
     }
     private void routing(GuiGraphics g) {
-        String[] modes={"SAVE","STOCK","YIELD"};
-        String[] titles={"节省材料","库存优先","最大产量"};
-        String[] hints={"优先使用每单位成品消耗原料最少的配方","按当前原料库存可生产的成品数量排序","优先使用单次产量最高的配方"};
-        for(int i=0;i<3;i++) {
-            button(g,titles[i],9+i*101,48,98,"mode "+modes[i],modes[i].equals(data.getString("mode")));
-            if(hover(9+i*101,48,98,16)) tip=hints[i]+"，有现货的配方优先";
+        String[] modes={"SAVE","STOCK","YIELD","SMART"};
+        String[] titles={"节省材料","库存优先","最大产量","智能调度"};
+        String[] hints={"优先使用每单位成品消耗原料最少的配方","按当前原料库存可生产的成品数量排序","优先使用单次产量最高的配方","综合库存、单位材料、估算能耗和加工时间"};
+        for(int i=0;i<4;i++) {
+            button(g,titles[i],9+i*76,48,73,"mode "+modes[i],modes[i].equals(data.getString("mode")));
+            if(hover(9+i*76,48,73,16)) tip=hints[i]+"，有现货的配方优先";
         }
         var entries=data.getList("rows",10);
         int filter=data.getInt("show");

@@ -8,7 +8,7 @@ import java.util.*;
 
 /** Server-side fleet rules. The first output is the product, and includes item components. */
 final class RecipeRouting {
-    enum Mode { SAVE, STOCK, YIELD }
+    enum Mode { SAVE, STOCK, YIELD, SMART }
     private Mode mode=Mode.SAVE;
     private final Map<AEKey,String> locks=new HashMap<>();
     private final Set<String> disabled=new HashSet<>();
@@ -49,12 +49,12 @@ final class RecipeRouting {
     }
     String change(ServerLevel level,int fleet,String action,Workshop.Process p) {
         var ports=Fleet.devices.stream().filter(m->m instanceof FleetMachine && !m.isRemoved() && m.fleet()==fleet)
-                .map(m->((FleetMachine)m).deck).filter(deck->!deck.cpus().isEmpty()).toList();
-        boolean automatic=action.equals("SAVE") || action.equals("YIELD") || action.equals("STOCK");
+                .map(m->((FleetMachine)m).deck).filter(deck->!deck.cpus().isEmpty()||!deck.getAvailablePatterns().isEmpty()).toList();
+        boolean automatic=action.equals("SMART") || action.equals("SAVE") || action.equals("YIELD") || action.equals("STOCK");
         if(!automatic && ports.stream().anyMatch(DeckProvider::working)) return "集群正在合成，请完成或取消订单后再修改";
         String status;
         switch(action) {
-            case "SAVE","STOCK","YIELD" -> { mode=Mode.valueOf(action); status="已更新集群的自动调度策略"; }
+            case "SAVE","STOCK","YIELD","SMART" -> { mode=Mode.valueOf(action); status="已更新集群的自动调度策略"; }
             case "pin" -> {
                 if(p==null || disabled(p)) return "请先启用此配方";
                 locks.put(product(p),id(p)); status="已锁定，缺料时不会改用其他舰载配方";
@@ -86,7 +86,7 @@ final class RecipeRouting {
         static final Comparator<Score> ORDER=Comparator.comparingInt(Score::readiness)
                 .thenComparing(Score::mode)
                 .thenComparingLong(s->switch(s.mode) {
-                    case SAVE -> 0L;
+                    case SAVE,SMART -> 0L;
                     case STOCK -> -s.available;
                     case YIELD -> -s.yield;
                 }).thenComparingDouble(Score::cost).thenComparing(Score::id);
@@ -113,6 +113,12 @@ final class RecipeRouting {
             runs=Math.min(runs,Math.max(0,stock.get(k)-reserve.getOrDefault(k,0L))/e.getValue());
         }
         long available=tools?Math.min(Long.MAX_VALUE/quantity,runs)*quantity:0;
-        return new Score(fleet,mode,id(recipe),tools,quantity,units/quantity,available);
+        double cost=units/quantity;
+        if(mode==Mode.SMART){
+            int ticks=recipe.holder().value() instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe cook?cook.getCookingTime():1;
+            double energy=64+units*2;
+            cost+=(energy/64+Math.log1p(ticks))/quantity+128d/(1d+available);
+        }
+        return new Score(fleet,mode,id(recipe),tools,quantity,cost,available);
     }
 }

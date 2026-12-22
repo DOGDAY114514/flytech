@@ -17,6 +17,9 @@ tools/qa/*
 !tools/qa/StarGlassCheck.java
 !tools/qa/BusCheck.java
 !tools/qa/EmpireCheck.java
+!tools/qa/check_guides.py
+!tools/qa/check_models.py
+!tools/qa/check_empire.py
 tools/make_*.py
 
 # Internal working notes; the public guide and screenshots are tracked below
@@ -25,3 +28,4 @@ docs/*
 !docs/images/
 !docs/images/**
 !docs/SHIP_API.md
+!docs/INDUSTRIAL_API.md

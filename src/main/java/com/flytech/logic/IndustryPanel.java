@@ -13,8 +13,32 @@ final class IndustryPanel {
     static boolean hub(String id){return id.equals("industry_hub")||id.equals("ship_production")||id.equals("dimension_core");}
     static String action(ServerPlayer player,FleetMachine m,String key,String arg){
         var p=m.plant;
+        String cmd=Empire.action(player,p,key,arg);if(cmd!=null)return cmd;
         if(key.equals("assemble"))return Structure.assemble(player,m);
-        if(key.equals("file")&&m.kind.equals("area_builder"))return Blueprints.load(m,arg);
+        if(key.equals("repairLegacy"))return Structure.assemble(player,m,true);
+        if(m.kind.equals("area_builder")){
+            switch(key){
+                case "file" -> {return Blueprints.load(m,arg);}
+                case "survey" -> {
+                    if(m.options.getList("plan",10).isEmpty())return "请先载入蓝图";
+                    p.survey=new BlueprintSurvey(m);return "检查已开始 · 不消耗材料";
+                }
+                case "turnPlan","mirrorPlan" -> {return Blueprints.transform(m,key.equals("turnPlan"));}
+                case "partsBack","partsNext" -> {
+                    if(p.survey!=null)p.survey.page(key.equals("partsBack")?-1:1);
+                    return "材料清单";
+                }
+                case "autoBuild" -> {
+                    boolean enable=!m.options.getBoolean(key);m.options.putBoolean(key,enable);
+                    if(!enable)m.supply.resetConstruction();
+                    return enable?"缺料时向 ME 下单，单次最多 256 个":"自动补料已关闭 · 已提交的订单继续执行";
+                }
+                case "work" -> {
+                    if(!m.options.getBoolean(key)&&m.options.getList("plan",10).isEmpty())return "请先载入蓝图";
+                    p.buildResult="";p.survey=null;m.supply.resetConstruction();
+                }
+            }
+        }
         if(key.equals("jumpzone")&&m.kind.equals("ship_transport"))return Ship.transport(player,m,Long.parseLong(arg));
         if(key.equals("depth")){m.options.putInt("depth",Math.clamp(Integer.parseInt(arg),1,64));return "拆除深度已更新";}
         if(key.equals("feed")){
@@ -28,7 +52,7 @@ final class IndustryPanel {
                 player.getInventory().placeItemBackInInventory(p.extractItem(i,64,false));return "取出一组产物";
             }
             for(int i=0;i<9;i++)if(!p.getStackInSlot(i).isEmpty()){
-                player.getInventory().placeItemBackInInventory(p.extractItem(i,64,false));return "取回原料";
+                player.getInventory().placeItemBackInInventory(p.input.extractItem(i,64,false));return "取回原料";
             }
             return "缓存为空";
         }
@@ -39,7 +63,9 @@ final class IndustryPanel {
         if(key.equals("goal")){
             var fields=arg.split(",");
             if(fields.length!=3)return "输入物品ID,下限,目标";
-            var id=ResourceLocation.parse(fields[0].trim());var item=BuiltInRegistries.ITEM.get(id);
+            var id=ResourceLocation.tryParse(fields[0].trim());
+            if(id==null)return "物品 ID 无效";
+            var item=BuiltInRegistries.ITEM.get(id);
             if(item==Items.AIR)return "物品 ID 无效";
             long low=Long.parseLong(fields[1].trim()),high=Long.parseLong(fields[2].trim());
             if(low<0||high<low||high>Integer.MAX_VALUE)return "0 ≤ 下限 ≤ 目标 ≤ 2147483647";
@@ -51,11 +77,13 @@ final class IndustryPanel {
         return null;
     }
     static boolean source(FleetMachine m,AEKey key){
-        if(!(key instanceof AEItemKey k)||!Arrays.asList(Plant.ORES).contains(k.getItem())||!m.isOnline())return false;
+        if(!(key instanceof AEItemKey k)||!Empire.ore(k.getItem())||!m.isOnline())return false;
         boolean found=false;
         for(var other:m.gridNode().getGrid().getMachines(FleetMachine.class)){
             if(other.plant==null||!other.enabled()||other.isRemoved()||!other.isOnline()||
                     !Set.of("ship_mine","void_rift","space_elevator").contains(other.kind))continue;
+            if(!(other.getLevel() instanceof ServerLevel level)||other.owner()==null||other.options.getBoolean("orbit"))continue;
+            if(other.kind.equals("ship_mine")?!ShipSystems.docked(level,other):!Structure.formed(level,other))continue;
             other.plant.requested=k.getItem();
             other.plant.requestUntil=other.getLevel().getGameTime()+39;
             found=true;
@@ -85,7 +113,7 @@ final class IndustryPanel {
 
         }
         if(p.id.equals("dimension_core")&&p.m.fleet()>0)
-            for(var device:List.copyOf(Fleet.devices))if(device instanceof FleetMachine f&&f!=p.m&&f.fleet()==p.m.fleet()
+            for(var device:List.copyOf(Fleet.devices))if(device instanceof FleetMachine f&&!f.kind.equals("infinite_core")&&f!=p.m&&f.fleet()==p.m.fleet()
                     &&f.getLevel()!=l&&f.enabled()&&f.isOnline()&&Objects.equals(f.owner(),p.m.owner())&&f.plant!=null){
                 for(var k:List.copyOf(f.vault.view().keySet())){
                     long accepted=g.getStorageService().getInventory().insert(k,f.vault.view().getLong(k),appeng.api.config.Actionable.MODULATE,Automation.SOURCE);
@@ -96,8 +124,14 @@ final class IndustryPanel {
     static void snapshot(Plant p,CompoundTag n){
         var g=p.grid();
         n.putInt("buffer",p.power);
+        if(p.id.equals("area_builder")){
+            n.putLong("dimensions",Blueprints.size(p.m).asLong());
+            n.putInt("progress",p.m.scan);
+            if(p.survey!=null)n.put("survey",p.survey.snapshot());
+        }
         n.putString("material",p.input.getStackInSlot(0).getHoverName().getString());
-        n.putInt("missing",Structure.radius(p.id)>0?Structure.missing((ServerLevel)p.m.getLevel(),p.m).size():0);
+        Structure.snapshot(p.m,n);
+        Empire.snapshot(p,n);
         if(!hub(p.id)||g==null)return;
         var planner=p.planner;
         n.putString("metrics",p.metrics);

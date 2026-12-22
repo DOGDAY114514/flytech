@@ -68,7 +68,7 @@ public final class FactoryCatalog {
                     mappings.put(block.toString(),family.getValue());
             }
         }
-        var overrides=new HashMap<String,String>();
+        var overrides=new HashMap<String,String>(com.flytech.api.industry.IndustrialAPI.machines());
         l.getServer().getResourceManager().listResources("flytech/factories",r->r.getPath().endsWith(".json")).forEach((id,res)->{
             try(var reader=res.openAsReader()) {
                 var map=JsonParser.parseReader(reader).getAsJsonObject();

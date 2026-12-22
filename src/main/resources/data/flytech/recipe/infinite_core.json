@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "SCS",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "flytech:flight_frame"
+    },
+    "S": {
+      "item": "flytech:stellar_starglass"
+    },
+    "C": {
+      "item": "flytech:graphite_storage"
+    },
+    "R": {
+      "item": "flytech:industrial_singularity"
+    }
+  },
+  "result": {
+    "id": "flytech:infinite_core",
+    "count": 1
+  }
+}

@@ -48,6 +48,7 @@ final class Industry {
     private FlightLog.Point site(Flagship ship) {
         return FlightLog.get((ServerLevel)ship.level()).chart(ship.fleet).get(data.getLong("site"));
     }
+    void cancelMining(){data.putBoolean("remote",false);}
     String bind(FlightLog.Point point) {
         data.putLong("site",point.id()); remoteScan=0;
         for(String mode:List.of("remote","build","cargo")) data.putBoolean(mode,false);

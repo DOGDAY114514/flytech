@@ -43,7 +43,16 @@ public class FleetBlock extends BaseEntityBlock {
     public static List<ItemStack> keep(List<ItemStack> drops, LootParams.Builder params) {
         if (!drops.isEmpty() && params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof OwnedMachine m) {
             var data = m.saveWithFullMetadata(params.getLevel().registryAccess());
-            data.getAllKeys().removeIf(k -> !List.of("id","chips","vault","escrow","upgrades","power","materials").contains(k));
+            data.getAllKeys().removeIf(k -> !List.of("id","chips","vault","escrow","upgrades","power","materials","legacyFrame","stellarReserve","massPoints","drones","fighters").contains(k));
+            // Carry the saved CPU slots, never the previous owner's links or control settings.
+            if (m instanceof FleetMachine machine && machine.kind.equals("quantum_matrix")) {
+                var cpus = machine.options.getCompound("matrixCPU");
+                if (cpus.getAllKeys().stream().anyMatch(key -> !key.equals("version"))) {
+                    var options = new net.minecraft.nbt.CompoundTag();
+                    options.put("matrixCPU", cpus.copy());
+                    data.put("options", options);
+                }
+            }
             if (!m.slots().isEmpty() || data.contains("upgrades") || data.contains("power") || data.contains("materials") || data.contains("vault") || data.contains("escrow"))
                 drops.getFirst().set(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA,
                         net.minecraft.world.item.component.CustomData.of(data));

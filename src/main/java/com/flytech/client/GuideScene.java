@@ -19,7 +19,9 @@ final class GuideScene extends GuideStage {
     }
 
     @Override protected void compose(){
+        if(id.equals("industrial_frame")){frame("fusion_reactor");return;}
         if(com.flytech.logic.Plant.supports(id)){industrial();return;}
+        if(id.equals("stellar_starglass")||id.equals("singularity_starglass")||id.equals("genesis_starglass")){starfall();return;}
         if(com.flytech.FlyTech.INDUSTRY.containsKey(id)){
             place("crystal_refinery",-1,0,0,0);place("graphite_terminal",1,0,0,1);
             item(id,-1+at(1,.95f)*2,1.7f+.2f*Mth.sin(t*5),0,25);return;
@@ -63,18 +65,33 @@ final class GuideScene extends GuideStage {
             place("graphite_terminal",2,0,1,1.3f);place(ENERGY,3,0,1,1.6f);
             if(t>2)tag("ME",2,2.2f,1,ICE);
         }else{
+            if(com.flytech.logic.Structure.radius(id)>0){frame(id);return;}
             place(id,0,0,0,0);
-            if(com.flytech.logic.Structure.radius(id)>0){
-                int n=0;for(int y:new int[]{0,2})for(int x:new int[]{-2,2})for(int z:new int[]{-2,2})
-                    place("starglass_block",x,y,z,.2f+.12f*n++);
-                if(t>1.2f)outline(0,.05f,0,4,2.5f,4,ICE);
-            }
             place(CABLE,1,0,0,1);place(ENERGY,2,0,0,1.24f);
             if(t>2)item("pure_starglass",0,1.8f+.2f*Mth.sin(8*t),0,22);
         }
     }
+    private void frame(String kind){
+        var plan=com.flytech.logic.IndustrialFrame.plan(kind);
+        float scale=Math.min(5.1f/Math.max(plan.width(),plan.depth()),3.45f/plan.height());
+        float zoom=1-(1-scale)*at(.45f,.5f);
+        model(kind,0,0,0,zoom);
+        if(t<.95f)return;
+        float yLimit=at(.95f,1.15f)*plan.height();
+        for(var part:plan.parts()){
+            if(part.y()>yLimit)break;
+            int color=part.glass()?0xff85fff5:part.y()+1>yLimit?0xff48dafa:0xff526781;
+            box(part.x()*scale,(part.y()+.5f)*scale,part.z()*scale,scale,scale,scale,color);
+        }
+        if(t>2.1f){
+            tag(plan.dimensions(),0,plan.height()*scale+.3f,0,ICE);
+            float h=at(2.1f,.85f)*plan.height()*scale;
+            outline(0,h,0,plan.width()*scale,.02f,plan.depth()*scale,ICE);
+        }
+    }
     private void starfall(){
-        String matrix=id.contains("budding")?id:"flawless_budding_starglass";
+        boolean advanced=id.startsWith("stellar_")||id.startsWith("genesis_")||id.startsWith("singularity_");
+        String matrix=id.contains("budding")?id:advanced?id.replace("_starglass","_budding_starglass"):"flawless_budding_starglass";
         if(t<1) {
             for(int x=-3;x<=3;x++) for(int z=-2;z<=2;z++) {
                 int d=x*x+z*z;
@@ -92,7 +109,7 @@ final class GuideScene extends GuideStage {
         if(t>2 && t<2.4f)item("minecraft:iron_pickaxe",-.2f,2-at(2,.3f)*.57f,0,23);
         if(t>=2.28f){
             float f=at(2.28f,.48f);
-            item("starglass_crystal",-1+3*f,1.45f+Mth.sin(f*Mth.PI)*.57f,0,22);
+            item(advanced?matrix.replace("_budding_","_"):"starglass_crystal",-1+3*f,1.45f+Mth.sin(f*Mth.PI)*.57f,0,22);
             place("starglass_block",2,0,0,2.65f);
         }
     }

@@ -77,10 +77,17 @@ public final class Automation {
             var e=new CompoundTag();
             e.putInt("offset",x+64*z+4096*y);
             e.putString("block",BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString());
+            if(m!=null&&m.kind.equals("area_builder")){
+                var props=NbtUtils.writeBlockState(s).getCompound("Properties");
+                for(String k:List.of("facing","axis","rotation","horizontal_facing"))if(props.contains(k,8))e.putString(k,props.getString(k));
+            }
             list.add(e);
         }
         if (list.isEmpty()) return "选区内没有可复制的实心方块";
         if(target!=null) { target.put("plan",list); return "蓝图导入 "+list.size()+" 格"; }
+        if(m.kind.equals("area_builder")){
+            Blueprints.replace(m,list);return "已框选 "+list.size()+" 格 · 西北角内侧对齐";
+        }
         m.options.putLong("origin",base.subtract(m.getBlockPos()).asLong());
         m.options.put("plan",list); m.options.putBoolean("work",false); m.scan=0; m.setChanged();
         return "已导入 "+list.size()+" 格 · 建造从东侧开始，修复使用原址";
@@ -144,11 +151,14 @@ public final class Automation {
         }
     }
     static void transfer(ServerLevel l,FleetMachine m,MEStorage storage,BlockPos p) {
+        transfer(l,m,storage,p,m.options.getBoolean("export"),m.options.getString("filter"));
+    }
+    static void transfer(ServerLevel l,FleetMachine m,MEStorage storage,BlockPos p,boolean out,String filter) {
         if (!l.isLoaded(p) || !Claims.allowed(l,p,m)) { m.report="区域不可用"; return; }
         var inv=l.getCapability(Capabilities.ItemHandler.BLOCK,p,Direction.UP);
         var tank=l.getCapability(Capabilities.FluidHandler.BLOCK,p,Direction.UP);
-        boolean out=m.options.getBoolean("export");
-        var filters=Arrays.asList(m.options.getString("filter").split(","));
+        var filters=Arrays.asList(filter.split(","));
+        boolean restricted=m.kind.equals("area_import")?!filter.isBlank():m.chip("filter");
         m.report="等待货物";
         // A tank may accept less than it simulated. Retry that remainder before any new transfer.
         for (var k:List.copyOf(m.vault.view().keySet())) {
@@ -157,7 +167,9 @@ public final class Automation {
             if (!m.vault.view().isEmpty()) { m.report="缓冲等待入网"; return; }
         }
         if (out) {
-            if ((!m.chip("filter") && !m.kind.equals("area_export")) || filters.getFirst().isEmpty()) { m.report="导出需要过滤芯片和 ID"; return; }
+            if (filters.isEmpty() || filters.getFirst().isEmpty() || (!m.chip("filter") && !m.kind.equals("area_export"))) {
+                m.report=m.kind.equals("area_export")?"请设置导出资源 ID":"导出需要过滤芯片和 ID"; return;
+            }
             for (String id:filters) {
                 var key=ResourceLocation.tryParse(id);
                 if (key==null) continue;
@@ -191,7 +203,7 @@ public final class Automation {
             var stack=inv.extractItem(slot,16,true);
             if (stack.isEmpty()) continue;
             var key=AEItemKey.of(stack);
-            if (m.chip("filter") && !filters.contains(key.getId().toString())) continue;
+            if (restricted && !filters.contains(key.getId().toString())) continue;
             int n=(int)storage.insert(key,stack.getCount(),SIMULATE,SOURCE);
             if (n<=0) continue;
             var actual=inv.extractItem(slot,n,false);
@@ -203,7 +215,7 @@ public final class Automation {
             var fluid=tank.drain(1000,FluidAction.SIMULATE);
             if (fluid.isEmpty()) return;
             var key=AEFluidKey.of(fluid);
-            if (m.chip("filter") && !filters.contains(key.getId().toString())) return;
+            if (restricted && !filters.contains(key.getId().toString())) return;
             int n=(int)storage.insert(key,fluid.getAmount(),SIMULATE,SOURCE);
             if (n<=0) return;
             var actual=tank.drain(key.toStack(n),FluidAction.EXECUTE);

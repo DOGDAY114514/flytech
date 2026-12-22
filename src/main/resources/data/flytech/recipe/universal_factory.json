@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "SCS",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "flytech:flight_frame"
+    },
+    "S": {
+      "item": "flytech:singularity_starglass"
+    },
+    "C": {
+      "item": "flytech:area_pattern"
+    },
+    "R": {
+      "item": "flytech:industrial_singularity"
+    }
+  },
+  "result": {
+    "id": "flytech:universal_factory",
+    "count": 1
+  }
+}

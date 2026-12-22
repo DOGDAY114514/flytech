@@ -173,7 +173,12 @@ public final class Console {
                 if (key.equals("readplan")) {
                     var plan=blueprints(p).getList("flytechBlueprint",10);
                     if (plan.isEmpty()) return "个人蓝图槽为空";
-                    o.put("plan",plan.copy()); o.putLong("origin",BlockPos.ZERO.east().asLong());
+                    if(fm.kind.equals("area_builder")){
+                        Blueprints.replace(fm,plan.copy());return "已载入 "+plan.size()+" 格 · 西北角内侧对齐";
+                    }
+                    var legacy=Blueprints.legacy(plan);
+                    if(legacy==null)return "超过旧设备范围，请使用四角飞行建筑器";
+                    o.put("plan",legacy); o.putLong("origin",BlockPos.ZERO.east().asLong());
                     o.putBoolean("work",false); fm.scan=0;
                     return "已载入 "+plan.size()+" 格，原点在设备东侧";
                 }

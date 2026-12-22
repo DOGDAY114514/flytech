@@ -1,14 +1,16 @@
 # FlyTech 母舰移动 API v1
 
-适用于 Minecraft 1.21.1、NeoForge 21.1.265、Java 21 和 FlyTech 2.0.0。开发者可以在机器模组中注册，也可以单独制作兼容模组，无需改动 FlyTech。当前 API 只参与天空母舰核心的同维度平移，普通飞行层升降和蓝图建造不调用它。
+适用于 Minecraft 1.21.1、NeoForge 21.1.265、Java 21 和 FlyTech 2.3.1。开发者可以在机器模组中注册，也可以单独制作兼容模组，无需改动 FlyTech。当前 API 只参与天空母舰核心的同维度平移，普通飞行层升降和蓝图建造不调用它。
+
+矿物、种子和加工机器请参照同一开发包里的[工业接入接口](INDUSTRIAL_API.md)。
 
 ## 1. 接入项目
 
-把 `flytech-1.21.1-2.0.0-ship-api.jar` 放到项目的 `libs` 目录。开发时可以在 IDE 中关联同名的 `-sources.jar`。
+把 `flytech-1.21.1-2.3.1-ship-api.jar` 放到项目的 `libs` 目录。开发时可以在 IDE 中关联同名的 `-sources.jar`。
 
 ```groovy
 dependencies {
-    compileOnly files('libs/flytech-1.21.1-2.0.0-ship-api.jar')
+    compileOnly files('libs/flytech-1.21.1-2.3.1-ship-api.jar')
 }
 ```
 

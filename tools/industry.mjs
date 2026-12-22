@@ -305,19 +305,47 @@ for(const [i,name] of Object.keys({...blocks,...items}).entries()){
  for(let k=0;k<2;k++){
   const en=k===1,desc=description[i][k],t=lang[k],title=en?name.split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' '):(blocks[name]||items[name]);
   t[(block?'block':'item')+'.flytech.'+name]=title;
-  let one=area?(en?'Place four at one height and fleet.':'四角同高度、同编号，边线不算入范围。'):ship?(en?'Use the same fleet and grid as the carrier core.':'绑定母舰核心的非零编号，接入同一个 ME 网络。'):big?(en?'Build eight crystal anchors from the local panel.':'放下核心，在本机页搭建八个星璃锚点。'):block?(en?'Connect to ME or supply FE.':'连接有电的 ME 网络，或在侧面接入 FE。'):j<6?(en?'Use the refinery or press.':'使用星璃精炼厂或奇点压缩机。'):(en?'Equip or hold this item.':'手持使用或穿戴到胸甲栏。');
+  let one=area?(en?'Place four at one height and fleet.':'四角同高度、同编号，边线不算入范围。'):ship?(en?'Use the same fleet and grid as the carrier core.':'绑定母舰核心的非零编号，接入同一个 ME 网络。'):big?(en?'Preview the frame at the controller.':'在本机页预览结构。'):block?(en?'Connect to ME or supply FE.':'连接有电的 ME 网络，或在侧面接入 FE。'):j<6?(en?'Use the refinery or press.':'使用星璃精炼厂或奇点压缩机。'):(en?'Equip or hold this item.':'手持使用或穿戴到胸甲栏。');
   let tip=block?(en?'Use upgrade cards. Products wait in the output buffer until a network is available.':'手持 AE 升级卡右击安装。产物优先回网，剩余留在缓存。'):j<6?(en?'Automation supports ME or hoppers.':'可用 ME 或漏斗自动化。'):(en?'For remote access bind a graphite terminal to your fleet.':'远程设备需要同号黑曜终端、中枢或母舰。');
   if(name==='area_farm'){
    one=en?'Place four corners at one height above tilled soil. Supply FE or ME power.':'在耕地上方同高度摆四角。给任一角接入 FE 或有电的 ME。';
-   tip=en?'Use speed cards for growth and capacity cards for yield.':'右击安装加速卡提高生长和收割速度，容量卡提高产量。';
+   tip=en?'Set a seed ID for mixed storage. Speed cards boost growth and harvest, capacity cards boost yield.':'混存时可指定种子 ID。加速卡催熟、加快收割，容量卡增产。';
   }
   if(name==='area_builder'){
-   one=en?'Load a file from server schematics or capture two corners.':'在本机页输入含扩展名的文件名，点文件名导入，确认范围后启动。';
-   tip=en?'Use server files. Block entity data is never copied.':'支持 RTS、Create、投影和建筑小帮手。不复制机器内的物品和配置。';
+   one=en?'Load a schematic, preview materials, then rotate or mirror before starting.':'输入完整文件名导入，点“预览与材料”检查缺口，可旋转或镜像。';
+   tip=en?'Enable auto-supply to craft missing materials through ME. Existing blocks stay intact.':'开自动补料后，ME 用样板合成缺料。已有方块不会被覆盖。';
   }
   let steps=en?['Prepare','Operate','Check']:area?['围成四角','接入电力','检查运行']:['准备','使用','检查'];
+  if(big){
+    one=en?'Preview the frame in the controller, then build with industrial frames and Starglass Blocks.':'在本机预览结构，备齐工业框架与星璃水晶块，点一键搭建。';
+    tip=en?'Keep all parts loaded. Repair missing blocks at the controller.':'保持整个结构区块加载。拆掉框架会停机，可从本机补齐。';
+    steps=en?['Place core','Assemble','Check']:['放核心','搭建骨架','检查运行'];
+  }
   let values=[desc,one,tip,...steps,one,desc,tip];
   ['purpose','use','tip','step1','step2','step3','play1','play2','play3'].forEach((field,n)=>t['guide.flytech.'+name+'.'+field]=values[n]);
+ }
+}
+// One batch builds a stack of load-bearing rails. A full cube lets the chunk renderer cull interior faces.
+{
+ const id='industrial_frame',texture=new Sprite(16);
+ texture.bevel(0,0,15,15,0x171d28,0x4c5866,0x090c14);
+ texture.bevel(2,2,13,13,0x10141d,0x070b10,0x394357);
+ texture.chamfer(3,3,12,12,2,0x283140);texture.chamfer(4,4,11,11,2,0x131a25);
+ for(let i of [1,13])for(let j of [1,13])texture.bevel(i,j,i+1,j+1,0x52667a,0x7f8a99,0x0c111b);
+ for(let i of [1,14]){texture.rect(6,i,9,i,0x59e0fe);texture.rect(i,6,i,9,0x44c9ec);}
+ texture.chamfer(5,5,10,10,2,0x315b77);texture.chamfer(6,6,9,9,1,0x101822);
+ texture.rect(7,7,8,8,0x9cf6ff);texture.save('block/'+id);
+ put(a+'blockstates/'+id,{variants:{'':{model:'flytech:block/'+id}}});
+ put(a+'models/block/'+id,{parent:'minecraft:block/cube_all',textures:{all:'flytech:block/'+id}});
+ put(a+'models/item/'+id,{parent:'flytech:block/'+id});
+ const drop=get(d+'loot_table/blocks/starglass_block');drop.pools[0].entries[0].name='flytech:'+id;put(d+'loot_table/blocks/'+id,drop);
+ pick.values.push('flytech:'+id);names.push(id);
+ recipe(id,['ISI','SCS','ISI'],{I:'iron_ingot',S:'stone',C:basic},64);
+ const values=[['星璃工业框架','搭建七种大型工业设备的实体骨架。','四个铁锭、四个石头和一颗星璃水晶合成 64 个。','在控制器本机页查看材料并一键搭建。','合成','搭建','维修','铁锭放四角，星璃水晶放中心，石头放四边。','从控制器打开结构预览，备齐框架和水晶块。','拆除框架会停机，补齐后自动恢复。'],
+ ['Starglass Industrial Frame','Structural block for seven industrial machines.','Four iron ingots, four stone and one Starglass Crystal yield 64 frames.','Check materials in the controller panel.','Craft','Build','Repair','Iron in corners, a crystal in the center and stone on the sides.','Preview and build from the controller.','Replace missing parts to restart.']];
+ for(let k=0;k<2;k++){
+  lang[k]['block.flytech.'+id]=values[k][0];
+  ['purpose','use','tip','step1','step2','step3','play1','play2','play3'].forEach((field,n)=>lang[k]['guide.flytech.'+id+'.'+field]=values[k][n+1]);
  }
 }
 const frame=get(d+'advancement/flight_frame');

@@ -39,13 +39,33 @@ public final class Supply {
             f.supply.order(f,g,key,1); return;
         }
     }
+    // Called only when the next placement still lacks its item. The job belongs to the
+    // plan corner, but the requester must be the online corner elected for this frame.
+    private String constructionStatus="";
+    private long started;
+    void resetConstruction(){cancel();retry=0;constructionStatus="";}
+    String construction(FleetMachine port,AEItemKey key,int batch){
+        var g=port.plant.grid();long now=port.getLevel().getGameTime();
+        if(g==null){cancel();return "等待 ME 网络";}
+        if(pending!=null&&(original!=g||!key.equals(product)||requested>batch||now-started>600)){
+            cancel();retry=0;
+        }
+        if(pending!=null){
+            if(!pending.isDone())return constructionStatus;
+            port.report="等待合成 "+key.getId().getPath();
+            finish(port,g);return constructionStatus=port.report;
+        }
+        if(now<retry)return constructionStatus;
+        started=now;order(port,g,key,batch);
+        return constructionStatus=port.report;
+    }
     private void order(FleetMachine m,IGrid g,AEItemKey key,long n) {
         long now=m.getLevel().getGameTime();
         if (pending!=null || now<retry) return;
         var service=g.getCraftingService();
         if (service.isRequesting(key)) { m.report="合成中 "+key.getId().getPath(); return; }
         retry=now+40;
-        if (!service.isCraftable(key)) { m.report="缺样板 "+key.getId().getPath(); return; }
+        if (!service.canEmitFor(key)&&!service.isCraftable(key)) { m.report="缺样板 "+key.getId().getPath(); return; }
         original=g; product=key; requested=Math.min(256,n);
         var requester=new ICraftingSimulationRequester() {
             @Override public appeng.api.networking.security.IActionSource getActionSource() { return SOURCE; }

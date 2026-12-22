@@ -208,7 +208,12 @@ public final class FlyingStorage implements MEStorage {
             }
         }
         for (var m : buses) if (!linked.contains(m)) {
+            if(m.kind.equals("area_farm"))Resources.publish(m.plant,Set.of());
             if(m.kind.equals("area_pattern"))m.deck.factories(Set.of());
+            if(m.kind.equals("area_builder")){
+                m.supply.cancel();
+                if(m.plant.survey!=null)m.plant.survey.disconnected(m);
+            }
             m.syncVisual(false,new int[0]);
         }
     }

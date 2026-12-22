@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "flytech:stellar_budding_starglass"
+    },
+    {
+      "item": "flytech:singularity_starglass"
+    },
+    {
+      "item": "flytech:singularity_starglass"
+    },
+    {
+      "item": "flytech:starglass_heart"
+    }
+  ],
+  "result": {
+    "id": "flytech:singularity_budding_starglass",
+    "count": 1
+  }
+}

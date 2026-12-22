@@ -179,7 +179,7 @@ public final class Bridge {
             return;
         }
         if(tab==6 && ship!=null && owner(p)) {
-            if(op.equals("mode") && Set.of("SAVE","STOCK","YIELD").contains(arg)) {
+            if(op.equals("mode") && Set.of("SAVE","STOCK","YIELD","SMART").contains(arg)) {
                 message=RecipeRouting.get(here,fleet).change(here,fleet,arg,null);
                 version=++revision; return;
             }

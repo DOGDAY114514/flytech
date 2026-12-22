@@ -124,9 +124,10 @@ public final class Fleet {
                 boolean on=m.enabled() && visual.isOnline() && m.options.getBoolean("work");
                 if (visual.bus==null && visual.plant==null) visual.syncVisual(on, on && visual.kind.equals("projector") ?
                         Supply.projection(visual) : new int[0]);
-                if (!on) visual.supply.cancel();
+                // A plan may be on a different corner from the ME uplink. AreaWork owns its cancellation.
+                if (!on && !visual.kind.equals("area_builder")) visual.supply.cancel();
             }
-            if (m instanceof FleetMachine pad && pad.kind.equals("mothership") && pad.options.contains("buildAt"))
+            if (m instanceof FleetMachine pad && (pad.kind.equals("mothership")||pad.kind.equals("star_dock")) && pad.options.contains("buildAt"))
                 Airframe.complete(l,pad);
             if (!m.enabled()) {
                 if (m instanceof FleetMachine disabled) disabled.report="暂停";
@@ -151,6 +152,11 @@ public final class Fleet {
                     (((FleetBlock)m.getBlockState().getBlock()).drone || fm.kind.equals("wireless"))))
                 wanted.add(new Link(n,a.hub));
             if (fm==null) continue;
+            if(fm.kind.equals("dimension_core")&&fm.fleet()>0&&fm.owner()!=null&&fm.options.getBoolean("mesh")&&Structure.formed(l,fm)){
+                String k="industrial:"+fm.owner()+":"+fm.fleet();
+                var peer=gates.putIfAbsent(k,fm);
+                if(peer!=null)wanted.add(new Link(n,peer.gridNode()));
+            }
             if (fm.fleet()>0 && (fm.kind.equals("spatial") || fm.kind.equals("quantum"))) {
                 int band=fm.options.getInt("band");
                 var profile=FleetData.profile(l,fm.fleet());

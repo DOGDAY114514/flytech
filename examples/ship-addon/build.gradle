@@ -13,7 +13,7 @@ neoForge {
     }
 }
 
-def apiName = 'flytech-1.21.1-2.0.0-ship-api.jar'
+def apiName = 'flytech-1.21.1-2.3.1-ship-api.jar'
 def api = file("libs/$apiName")
 if (!api.exists()) api = file("../../build/libs/$apiName")
 if (!api.exists()) throw new GradleException("Place $apiName in libs/ or run FlyTech's shipApiJar task.")

@@ -7,6 +7,7 @@ import net.minecraft.core.*;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +29,8 @@ public final class Scout extends Entity {
     private BlockPos target;
     private LivingEntity enemy;
     private CompoundTag cell;
+    private ListTag dispatchedPlan;
+    private long repairOrigin;
     private boolean returning;
 
     public Scout(EntityType<? extends Scout> type,Level world) { super(type,world); noPhysics=true; }
@@ -58,7 +61,7 @@ public final class Scout extends Entity {
         if (!o.getBoolean("work")) return;
         int role=o.getInt("role");
         var plan=o.getList("plan",10);
-        int max=(role==1 || role==2)?4:1;
+        int max=m.kind.equals("star_dock")?Math.clamp(o.getInt("drones"),0,12):(role==1 || role==2)?4:1;
         int cost=m.chip("efficiency")?32:64;
         int checked=0;
         while (flights.size()<max && power>=cost) {
@@ -85,7 +88,7 @@ public final class Scout extends Entity {
                     var pos=base.offset(n%64,n/4096,n/64%64);
                     if (!pos.closerThan(m.getBlockPos(),129) || !l.isLoaded(pos) || !l.isEmptyBlock(pos)
                             || flights.stream().anyMatch(s->pos.equals(s.target))) continue;
-                    f.target=pos; f.cell=e; break;
+                    f.target=pos; f.cell=e; f.dispatchedPlan=plan; f.repairOrigin=o.getLong("origin"); break;
                 }
                 if (f.target==null) return;
             }
@@ -100,7 +103,8 @@ public final class Scout extends Entity {
         if (!(level() instanceof ServerLevel l)) return;
         if (pad==null || pad.isRemoved() || tickCount>1000 || !l.isLoaded(pad.getBlockPos())) { discard(); return; }
         var o=pad.options;
-        if (!pad.enabled() || !pad.isOnline() || !o.getBoolean("work") || role()!=o.getInt("role")
+        if (pad.kind.equals("star_dock")&&!pad.active || !pad.enabled() || !pad.isOnline() || !o.getBoolean("work") || role()!=o.getInt("role")
+                || (cell!=null && (o.get("plan")!=dispatchedPlan || role()==2 && repairOrigin!=o.getLong("origin")))
                 || !l.isLoaded(target) || (enemy!=null && (!enemy.isAlive() || enemy.level()!=l ||
                 enemy.distanceToSqr(dock(pad))>400))) returning=true;
         var end=returning?dock(pad):enemy==null?Vec3.atCenterOf(target).add(0,.8,0):enemy.getEyePosition();
@@ -143,7 +147,7 @@ public final class Scout extends Entity {
             if (!l.isInWorldBounds(target) || !l.getWorldBorder().isWithinBounds(target) || !l.isEmptyBlock(target)
                     || !l.getEntitiesOfClass(LivingEntity.class,new AABB(target)).isEmpty()) return;
             var b=BuiltInRegistries.BLOCK.get(ResourceLocation.parse(cell.getString("block")));
-            var state=b.defaultBlockState();
+            var state=pad.kind.equals("star_dock")?Blueprints.state(cell):b.defaultBlockState();
             if (!Automation.simple(l,target,state) || !state.canSurvive(l,target)) return;
             var k=AEItemKey.of(b.asItem());
             if (inv.extract(k,1,MODULATE,SOURCE)!=1) { Supply.need(pad,k); pad.report="缺 "+k.getId().getPath(); return; }

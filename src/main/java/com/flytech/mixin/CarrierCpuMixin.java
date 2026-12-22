@@ -33,7 +33,7 @@ abstract class CarrierCpuMixin {
     private void flytech$discover(CallbackInfo ci) {
         var decks=new ArrayList<DeckProvider>();
         for(var port:grid.getMachines(FleetMachine.class)) {
-            if(!port.deck.cpus().isEmpty()) decks.add(port.deck);
+            decks.add(port.deck);
             for(var cpu:port.deck.cpus()) {
                 if(craftingCPUClusters.add(cpu) && cpu.craftingLogic.getLastLink() instanceof CraftingLink link)
                     addLink(link);

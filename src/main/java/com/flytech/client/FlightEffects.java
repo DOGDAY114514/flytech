@@ -68,6 +68,10 @@ final class FlightEffects {
             for(int i=0;i<m.chargeBars;i++)
                 Projection.beam(p,lights,.15f+i*.18f,1.012f,.07f,.14f,0,0,0x47ffcd,235);
         }
+        if(m.plant!=null){
+            if(FrameEffects.quality==0)return;
+            FrameEffects.draw(m,p,b,blocks);
+        }
         if (!m.active) return;
         p.pushPose();
         p.translate(.5,1.12,.5);
@@ -102,18 +106,30 @@ final class FlightEffects {
     }
     private static void field(FleetMachine m,float t,PoseStack p,MultiBufferSource b,BlockRenderDispatcher blocks){
         int radius=com.flytech.logic.Structure.radius(m.kind);
+        t*=.86f+.14f*m.load;
         boolean sun=m.kind.equals("artificial_sun")||m.kind.equals("dyson_sphere");
         int c=sun?0xffb845:m.kind.equals("void_rift")?0xe180ff:0x74edff;
         var lines=b.getBuffer(RenderType.lines());
         p.pushPose();
-        float size=radius>0?radius:.56f;
+        float size=switch(m.kind){
+            case "quantum_matrix"->2.45f;case "fusion_reactor"->5.2f;case "void_rift"->10.6f;
+            case "artificial_sun"->13f;case "dimension_core"->11.7f;case "dyson_sphere"->21.8f;
+            case "space_elevator"->2.4f;case "black_hole"->26;case "star_gate"->21;
+            case "star_dock"->17;case "infinite_core"->7;case "terraformer"->14;
+            case "quantum_copier","universal_factory"->9;default->.56f;
+        };
+        float center=switch(m.kind){
+            case "quantum_matrix","fusion_reactor"->7;case "void_rift"->15;case "artificial_sun"->18;
+            case "dimension_core"->16;case "dyson_sphere"->26;case "space_elevator"->5+(t*.3f)%56;
+            case "black_hole"->32;case "star_gate"->27;case "star_dock"->25;default->size+.86f;
+        };
         if(radius>0){
             for(int i=0;i<4;i++){
                 p.mulPose(Axis.YP.rotationDegrees(90));
                 Projection.beam(p,lines,-2,-.62f,-2,4,0,0,c,206);
                 Projection.beam(p,lines,-2,-.62f,-2,0,2,0,c,206);
                 Projection.beam(p,lines,-2,1.38f,-2,4,0,0,c,206);
-                Projection.beam(p,lines,-2,1.38f,-2,2,size,2,c,118);
+                Projection.beam(p,lines,-2,1.38f,-2,2,center-2,2,c,118);
             }
         }
         if(m.kind.equals("space_elevator")){
@@ -124,12 +140,58 @@ final class FlightEffects {
             }
             for(int j=0;j<=16;j++)ring(p,lines,j*15.9f,10,0,t,c,155);
         }
-        p.translate(0,size+.24,0);
+        if(sun){
+            // A distant orbital halo remains visible above the physical collector.
+            p.pushPose();p.translate(0,radius,0);p.mulPose(Axis.ZP.rotationDegrees(22));
+            for(int j=0;j<3;j++)ring(p,lines,j*1.25f,radius-j*1.4f,j,t,c,127);
+            p.popPose();
+        }
+        p.translate(0,center-.62f,0);
+        if(m.kind.equals("black_hole")||m.kind.equals("star_gate")){
+            boolean hole=m.kind.equals("black_hole");
+            p.mulPose(Axis.XP.rotationDegrees(hole?13:90));
+            for(int j=0;j<FrameEffects.quality*6;j++){
+                ring(p,lines,.35f*(float)Math.sin(t*.12+j),size*(1-.032f*j),j,t*(2+j*.14f),j%3==0?0xffdfac:hole?0xc169ff:0x39ecff,216);
+                p.mulPose(Axis.YP.rotationDegrees(137));float x=size*(1-(t*.011f+j*.079f)%1);
+                Projection.beam(p,lines,x,0,0,-1.8f,.1f,.55f,0xffffff,224);
+            }
+            if(hole){
+                p.mulPose(Axis.XP.rotationDegrees(77));
+                for(int i=0;i<5;i++)ring(p,lines,0,10+i*.28f,i,-t,0xff9161,248);
+                for(int j=-1;j<=1;j+=2)for(int i=0;i<54;i++){
+                    double a=(i-27)*.049,h=12-j*1.4*Math.cos(a);
+                    float x=(float)(h*Math.sin(a)),y=j*(float)(h*Math.cos(a));
+                    Projection.beam(p,lines,x,y,0,.59f*(float)Math.cos(a),-j*.59f*(float)Math.sin(a),0,(i+(int)t)%12<3?0xffeee0:0xb563ff,224);
+                }
+                var surface=b.getBuffer(RenderType.debugQuads());
+                for(int j=-10;j<10;j++)for(int i=0;i<36;i++)for(int k=0;k<4;k++){
+                    double a=(i+(k==1||k==2?1:0))*Math.PI/18,h=(j+(k>=2?1:0))*Math.PI/20,r=10*Math.cos(h);
+                    surface.addVertex(p.last().pose(),(float)(r*Math.cos(a)),(float)(10*Math.sin(h)),(float)(r*Math.sin(a))).setColor(5,1,15,255);
+                }
+            }
+            p.popPose();return;
+        }
+        if(m.kind.equals("dyson_sphere")){
+            p.pushPose();p.mulPose(Axis.ZP.rotationDegrees(22));p.mulPose(Axis.YP.rotation(t*.012f));
+            for(int i=0;i<12*FrameEffects.quality;i++){
+                p.mulPose(Axis.YP.rotationDegrees(30f/FrameEffects.quality));p.pushPose();p.translate(26,-3,-1.5);p.scale(.5f,6,3);
+                blocks.renderSingleBlock(com.flytech.block.StarGlass.CASING.get().defaultBlockState(),p,b,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);p.popPose();
+            }
+            p.popPose();lines=b.getBuffer(RenderType.lines());
+        }
+        if(m.kind.equals("void_rift")){
+            p.mulPose(Axis.XP.rotationDegrees(90));
+            for(int j=0;j<11;j++)ring(p,lines,0,size*(1-j*.077f),j,t*(1+j*.12f),j%2==0?0xbe69ff:0x693dff,208);
+            p.popPose();return;
+        }
+        if(m.kind.equals("fusion_reactor")){
+            for(int j=0;j<6;j++)ring(p,lines,.55f*(float)Math.cos(j+t*.1),9+.55f*(float)Math.sin(j+t*.1),j,t*2,j%2==0?0x55ffef:0xffffff,238);
+        }
         p.mulPose(Axis.YP.rotation(t*.009f));
-        for(int j=0;j<(radius>0?7:2);j++){
+        for(int j=0;j<(radius>0?1+3*FrameEffects.quality:2);j++){
             p.pushPose();p.mulPose(Axis.YP.rotationDegrees(j*50));
             p.mulPose(Axis.XP.rotationDegrees(21+j*24));
-            ring(p,lines,0,size*(1-j*.034f),j,t,c,174);
+            ring(p,lines,0,size*(1-j*.034f),j,t,c,130+20*m.load);
             p.popPose();
         }
         if(sun){

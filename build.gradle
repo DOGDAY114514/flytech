@@ -86,10 +86,12 @@ def shipApi = tasks.register('shipApiJar', Jar) {
     archiveClassifier = 'ship-api'
     from sourceSets.main.output
     include 'com/flytech/api/ship/**'
+    include 'com/flytech/api/industry/**'
 }
 def shipSources = tasks.register('shipApiSourcesJar', Jar) {
     archiveClassifier = 'ship-api-sources'
     from sourceSets.main.allJava
     include 'com/flytech/api/ship/**'
+    include 'com/flytech/api/industry/**'
 }
 tasks.named('assemble') { dependsOn shipApi, shipSources }

@@ -58,7 +58,7 @@ public final class Airframe {
     public static int beam(int z) {
         return z<-40?10+(z+64)*18/24:z<40?30:z<55?28:24;
     }
-    static BlockPos origin(FleetMachine pad) { return pad.getBlockPos().above(24); }
+    static BlockPos origin(FleetMachine pad) { return pad.getBlockPos().above(pad.kind.equals("star_dock")?53:24); }
     static Map<Block,Integer> needed(ServerLevel l,FleetMachine pad) {
         Map<Block,Integer> result=new LinkedHashMap<>();
         PARTS.forEach((offset,block)->{
@@ -70,10 +70,11 @@ public final class Airframe {
     static String inspect(ServerPlayer p,FleetMachine pad,boolean complete) {
         var l=p.serverLevel(); var base=origin(pad);
         if (LayerMover.isMoving(l) || !pad.enabled()) return "请先停稳并开启核心";
+        if(pad.kind.equals("star_dock")&&!Structure.formed(l,pad))return "请先修复船厂";
         int extra=FactoryCatalog.get(l).extra();
         var box=Flagship.bounds(base,extra);
         var protectedBlocks=com.flytech.FlyTechConfig.protectedBlocks();
-        if(!l.isInWorldBounds(base.above(Flagship.HEIGHT-1))) return "发射台过高，核心上方需留 "+(23+Flagship.HEIGHT)+" 格";
+        if(!l.isInWorldBounds(base.above(Flagship.HEIGHT-1))) return "发射台过高，核心上方需留 "+(base.getY()-pad.getBlockPos().getY()-1+Flagship.HEIGHT)+" 格";
         if(!Flagship.spaceFree(l,box,p.getUUID(),true,base)) return "发射区被挡、越界或无领地权限";
         for(var e:PARTS.entrySet()) {
             var pos=base.offset(e.getKey());
